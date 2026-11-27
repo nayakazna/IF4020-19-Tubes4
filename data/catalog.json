@@ -1,0 +1,13 @@
+{
+  "products": [
+    {"id": 1, "name": "Kopi Arabika 250g", "price": 12500},
+    {"id": 2, "name": "Teh Hijau 100g", "price": 8000},
+    {"id": 3, "name": "Cokelat Batang", "price": 15000}
+  ],
+  "discounts": [
+    {"id": 0, "code": "", "rate": 0, "fixed_cut": 0},
+    {"id": 1, "code": "HEMAT10", "rate": 0.1, "fixed_cut": 0},
+    {"id": 2, "code": "POTONG500", "rate": 0, "fixed_cut": 500},
+    {"id": 3, "code": "KOMBO", "rate": 0.1, "fixed_cut": 500}
+  ]
+}
