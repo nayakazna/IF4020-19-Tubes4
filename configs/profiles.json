@@ -1,0 +1,4 @@
+{
+  "kecil": { "LogN": 13, "LogQ": [55, 40], "LogP": [45], "LogDefaultScale": 40 },
+  "besar": { "LogN": 14, "LogQ": [60, 50], "LogP": [60], "LogDefaultScale": 45 }
+}
