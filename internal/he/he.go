@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"slices"
 
 	"github.com/tuneinsight/lattigo/v6/core/rlwe"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
@@ -31,10 +30,32 @@ func LoadProfile(path, name string) (ckks.Parameters, error) {
 	return ckks.NewParametersFromLiteral(literal)
 }
 
-func ParseParams(raw []byte) (ckks.Parameters, error) {
-	var params ckks.Parameters
-	if err := params.UnmarshalBinary(raw); err != nil {
-		return ckks.Parameters{}, errors.New("parameter CKKS tidak valid")
+// Limits on parameters from the network: building the rings of a huge set
+// would exhaust memory.
+const (
+	maxParamsBytes = 4096
+	maxLogN        = 15
+	maxPrimes      = 24
+)
+
+func ParseParams(raw []byte) (params ckks.Parameters, err error) {
+	bad := errors.New("parameter CKKS tidak valid")
+	var size struct {
+		LogN       int
+		Q, P       []uint64
+		LogQ, LogP []int
+	}
+	if len(raw) > maxParamsBytes || json.Unmarshal(raw, &size) != nil || size.LogN > maxLogN ||
+		len(size.Q)+len(size.P)+len(size.LogQ)+len(size.LogP) > maxPrimes {
+		return ckks.Parameters{}, bad
+	}
+	defer func() {
+		if recover() != nil {
+			params, err = ckks.Parameters{}, bad
+		}
+	}()
+	if params.UnmarshalBinary(raw) != nil {
+		return ckks.Parameters{}, bad
 	}
 	return params, nil
 }
@@ -52,21 +73,17 @@ func ParseBalance(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, error) 
 }
 
 func parse(params ckks.Parameters, raw []byte, levels ...int) (*rlwe.Ciphertext, error) {
-	ct := new(rlwe.Ciphertext)
-	if unmarshal(ct, raw) != nil || ct.MetaData == nil || len(ct.Value) == 0 {
-		return nil, errors.New("ciphertext tidak valid")
+	for _, level := range levels {
+		ct, err := loadCiphertext(params, raw, level)
+		if err != nil {
+			continue
+		}
+		if ct.Scale.Cmp(params.DefaultScale()) != 0 {
+			break
+		}
+		return ct, nil
 	}
-	switch {
-	case ct.LogN() != params.LogN():
-		return nil, errors.New("ciphertext memakai ring yang berbeda")
-	case ct.Degree() != 1:
-		return nil, errors.New("ciphertext harus berderajat 1")
-	case !slices.Contains(levels, ct.Level()):
-		return nil, errors.New("level ciphertext tidak sesuai parameter")
-	case ct.Scale.Cmp(params.DefaultScale()) != 0:
-		return nil, errors.New("skala ciphertext tidak sesuai parameter")
-	}
-	return ct, nil
+	return nil, errors.New("ciphertext tidak valid atau tidak sesuai parameter")
 }
 
 // Keys is one account's key material. Secret is nil when the device holds
@@ -114,9 +131,13 @@ func (k *Keys) DecryptVector(raw []byte, n int) ([]float64, error) {
 	if k.Secret == nil {
 		return nil, ErrNoSecret
 	}
-	ct := new(rlwe.Ciphertext)
-	if err := ct.UnmarshalBinary(raw); err != nil {
-		return nil, errors.New("ciphertext tidak valid")
+	levels := make([]int, k.Params.MaxLevel()+1)
+	for i := range levels {
+		levels[i] = i
+	}
+	ct, err := parse(k.Params, raw, levels...)
+	if err != nil {
+		return nil, err
 	}
 	values := make([]float64, k.Params.MaxSlots())
 	pt := rlwe.NewDecryptor(k.Params, k.Secret).DecryptNew(ct)
@@ -160,17 +181,16 @@ func (f *KeyFile) Keys() (*Keys, error) {
 	if err != nil {
 		return nil, err
 	}
-	k := &Keys{Params: params, Public: new(rlwe.PublicKey), Relin: new(rlwe.RelinearizationKey)}
-	if err := k.Public.UnmarshalBinary(f.Public); err != nil {
-		return nil, errors.New("kunci publik tidak valid")
+	k := &Keys{Params: params}
+	if k.Public, err = ParsePublicKey(params, f.Public); err != nil {
+		return nil, err
 	}
-	if err := k.Relin.UnmarshalBinary(f.Relin); err != nil {
-		return nil, errors.New("kunci evaluasi tidak valid")
+	if k.Relin, err = ParseRelinKey(params, f.Relin); err != nil {
+		return nil, err
 	}
 	if len(f.Secret) > 0 {
-		k.Secret = new(rlwe.SecretKey)
-		if err := k.Secret.UnmarshalBinary(f.Secret); err != nil {
-			return nil, errors.New("kunci rahasia tidak valid")
+		if k.Secret, err = parseSecretKey(params, f.Secret); err != nil {
+			return nil, err
 		}
 	}
 	return k, nil

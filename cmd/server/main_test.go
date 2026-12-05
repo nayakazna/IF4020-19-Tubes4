@@ -227,3 +227,34 @@ func TestTransactRequiresMetadata(t *testing.T) {
 		t.Error("saldo berubah setelah transaksi ditolak")
 	}
 }
+
+// A truncated object must be refused, not crash the server, and must leave
+// balance and history alone.
+func TestTruncatedCiphertextsChangeNothing(t *testing.T) {
+	s := newShop(t)
+	s.activate("alice")
+	before := s.topup("alice", 1000).Balance
+	amount := s.encrypt(5)
+	cut := amount[:len(amount)-5]
+
+	s.call("POST", "/topup", proto.Topup{UserID: "alice", Amount: cut}, http.StatusBadRequest, nil)
+	req := s.purchase("alice", 1, 0, 1)
+	req.Quantity = cut
+	s.call("POST", "/transact", req, http.StatusBadRequest, nil)
+	req = s.purchase("alice", 1, 0, 1)
+	req.Metadata = cut
+	s.call("POST", "/transact", req, http.StatusBadRequest, nil)
+	s.call("POST", "/transact/batch", proto.Batch{UserID: "alice", Items: []proto.BillLine{{ProductID: 1}}, Quantities: cut}, http.StatusBadRequest, nil)
+	s.call("POST", "/topup", []byte(`{"user_id":"alice","amount":"!!!"}`), http.StatusBadRequest, nil)
+
+	var after proto.Balance
+	s.call("GET", "/balance/alice", nil, http.StatusOK, &after)
+	if !bytes.Equal(after.Balance, before) {
+		t.Error("saldo berubah")
+	}
+	var history []proto.Transaction
+	s.call("GET", "/transactions/alice", nil, http.StatusOK, &history)
+	if len(history) != 0 {
+		t.Errorf("%d riwayat tercatat", len(history))
+	}
+}

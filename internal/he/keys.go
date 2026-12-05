@@ -1,12 +1,10 @@
 package he
 
 import (
-	"encoding"
 	"errors"
-	"fmt"
 
 	"github.com/tuneinsight/lattigo/v6/core/rlwe"
-	"github.com/tuneinsight/lattigo/v6/ring/ringqp"
+	"github.com/tuneinsight/lattigo/v6/ring"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
 )
 
@@ -30,60 +28,36 @@ func CheckParams(params ckks.Parameters) error {
 
 // ParsePublicKey decodes a public key and checks that it has the shape of the
 // parameters. A key of the right shape from another pair cannot be detected.
-func ParsePublicKey(params ckks.Parameters, raw []byte) (pk *rlwe.PublicKey, err error) {
-	bad := errors.New("kunci publik tidak valid")
-	pk = new(rlwe.PublicKey)
-	if unmarshal(pk, raw) != nil || !fits(params, pk.Value) {
-		return nil, bad
+func ParsePublicKey(params ckks.Parameters, raw []byte) (*rlwe.PublicKey, error) {
+	template := rlwe.NewPublicKey(params)
+	pk := new(rlwe.PublicKey)
+	if load(pk, raw, template, qp(template.Value...)) != nil {
+		return nil, errors.New("kunci publik tidak valid")
 	}
 	return pk, nil
 }
 
 // ParseRelinKey is ParsePublicKey for the relinearization key.
 func ParseRelinKey(params ckks.Parameters, raw []byte) (*rlwe.RelinearizationKey, error) {
-	bad := errors.New("kunci evaluasi tidak valid")
-	rlk := new(rlwe.RelinearizationKey)
-	if unmarshal(rlk, raw) != nil || rlk.BaseTwoDecomposition != 0 {
-		return nil, bad
-	}
-	if len(rlk.Value) != params.BaseRNSDecompositionVectorSize(params.MaxLevelQ(), params.MaxLevelP()) {
-		return nil, bad
-	}
-	for _, row := range rlk.Value {
-		if len(row) != 1 || !fits(params, row[0]) {
-			return nil, bad
+	template := rlwe.NewRelinearizationKey(params)
+	var polys []ring.Poly
+	for _, row := range template.Value {
+		for _, v := range row {
+			polys = append(polys, qp(v...)...)
 		}
+	}
+	rlk := new(rlwe.RelinearizationKey)
+	if load(rlk, raw, template, polys) != nil {
+		return nil, errors.New("kunci evaluasi tidak valid")
 	}
 	return rlk, nil
 }
 
-// unmarshal loads untrusted bytes. Lattigo panics on some malformed input
-// instead of returning an error, so the panic is turned into one here.
-func unmarshal(v encoding.BinaryUnmarshaler, raw []byte) (err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("data biner rusak: %v", r)
-		}
-	}()
-	return v.UnmarshalBinary(raw)
-}
-
-// fits reports whether v is a pair of polynomials over the full Q and P chains.
-func fits(params ckks.Parameters, v []ringqp.Poly) bool {
-	if len(v) != 2 {
-		return false
+func parseSecretKey(params ckks.Parameters, raw []byte) (*rlwe.SecretKey, error) {
+	template := rlwe.NewSecretKey(params)
+	sk := new(rlwe.SecretKey)
+	if load(sk, raw, template, qp(template.Value)) != nil {
+		return nil, errors.New("kunci rahasia tidak valid")
 	}
-	for _, p := range v {
-		if len(p.Q.Coeffs) != params.QCount() || len(p.P.Coeffs) != params.PCount() {
-			return false
-		}
-		for _, rows := range [][][]uint64{p.Q.Coeffs, p.P.Coeffs} {
-			for _, row := range rows {
-				if len(row) != params.N() {
-					return false
-				}
-			}
-		}
-	}
-	return true
+	return sk, nil
 }
