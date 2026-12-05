@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/tuneinsight/lattigo/v6/core/rlwe"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
 
 	"nkashop/internal/he"
@@ -27,8 +28,8 @@ type account struct {
 	params ckks.Parameters
 }
 
-// store keeps one JSON file per account, plus its relinearization key in a
-// separate .rlk file. A single lock serializes all writes; every write goes
+// store keeps one JSON file per account, plus its public key in a .pk file
+// and its relinearization key in a .rlk file. A single lock serializes all writes; every write goes
 // to a temporary file first and is renamed into place, so a crash never
 // leaves a half-written account.
 type store struct {
@@ -47,16 +48,42 @@ func (s *store) path(id, ext string) string {
 	return filepath.Join(s.dir, id+ext)
 }
 
-func (s *store) create(a *account, relinKey []byte) error {
+// create writes the keys first and the account file last, so an account
+// exists only once both its keys are on disk.
+func (s *store) create(a *account, publicKey, relinKey []byte) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, err := os.Stat(s.path(a.UserID, ".json")); err == nil {
 		return errExists
 	}
+	if err := writeAtomic(s.path(a.UserID, ".pk"), publicKey); err != nil {
+		return err
+	}
 	if err := writeAtomic(s.path(a.UserID, ".rlk"), relinKey); err != nil {
 		return err
 	}
 	return s.save(a)
+}
+
+// keys loads the public and relinearization keys of an account. They never
+// change after create.
+func (s *store) keys(a *account) (*rlwe.PublicKey, *rlwe.RelinearizationKey, error) {
+	raw, err := os.ReadFile(s.path(a.UserID, ".pk"))
+	if err != nil {
+		return nil, nil, err
+	}
+	pk, err := he.ParsePublicKey(a.params, raw)
+	if err != nil {
+		return nil, nil, err
+	}
+	if raw, err = os.ReadFile(s.path(a.UserID, ".rlk")); err != nil {
+		return nil, nil, err
+	}
+	rlk, err := he.ParseRelinKey(a.params, raw)
+	if err != nil {
+		return nil, nil, err
+	}
+	return pk, rlk, nil
 }
 
 func (s *store) view(id string, fn func(*account) any) (any, error) {

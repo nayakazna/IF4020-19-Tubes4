@@ -30,13 +30,15 @@ Kerangka ini **belum memenuhi** spesifikasi di beberapa titik. Daftar di bawah d
 
 ### Anggota 1: kripto dan server
 
-`internal/proto` sudah memuat `public_key` pada `Activate` serta `metadata` pada `Transact` dan `Transaction`. Klien sudah mengirim keduanya; server tinggal menyimpan dan mengembalikannya.
+- [x] `Transact` memakai dua perkalian *ciphertext* × *ciphertext* dengan relinearization dan rescaling. Uang kini dienkripsi dalam rupiah (satuan sen dihapus).
+- [x] Penyelarasan level dan skala. Profil memakai empat modulus.
+- [x] `Activate` memvalidasi dan menyimpan kunci publik dan kunci evaluasi.
+- [x] `Transact` mewajibkan dan menyimpan metadata; `GetTransact` mengembalikannya.
+- [x] Alat uji U07 (`he.DepthChain`) dan U09.
+- [x] Bonus SIMD: `POST /transact/batch`.
+- [x] Compose untuk pengujian lokal dan dokumentasi API dari anotasi (`scripts/docs.sh`).
 
-- [ ] `Transact` wajib memakai dua perkalian *ciphertext* × *ciphertext* (spesifikasi 2.4). Server mengenkripsi p, (1 − d), dan k dengan kunci publik pengguna, lalu menjalankan relinearization dan rescaling setelah tiap perkalian. `he.Bill` sekarang masih mengalikan dengan bilangan bulat polos, jadi harus ditulis ulang. Setelah itu, satuan sen dan syarat diskon persen bulat tidak lagi diperlukan.
-- [ ] Penyelarasan level dan skala. Turunkan level ciphertext (1 − d) sebelum perkalian kedua, lalu selaraskan k, saldo, dan nominal topup dengan level tagihan. Profil perlu minimal tiga modulus, misalnya `LogQ [60, 40, 40]` dengan skala 2^40.
-- [ ] `Activate` juga menerima dan menyimpan kunci publik (Tabel 2.2), karena server memakainya untuk mengenkripsi nilai katalog.
-- [ ] `Transact` menerima ciphertext metadata, yaitu vektor [ID produk, kuantitas, ID diskon]. `GetTransact` mengembalikannya.
-- [ ] Sediakan cara menguji U07 (batas kedalaman) dan U09 (kunci relinearization dari pasangan lain).
+Dampak ke anggota lain: `configs/profiles.json` dan `internal/proto` berubah; `moneyScale()` di tes harus mengembalikan 1; data lama di `var/` tidak kompatibel.
 
 ### Anggota 2: klien dan GUI
 
@@ -63,5 +65,5 @@ Kerangka ini **belum memenuhi** spesifikasi di beberapa titik. Daftar di bawah d
 | Bonus | Pemilik | Catatan |
 | --- | --- | --- |
 | SIMD batching (+7) | Anggota 1 | Endpoint tambahan, tanpa pembaruan saldo. Pengukuran dibuat Anggota 3. |
-| Dokumentasi API (+3) | Anggota 3 | OpenAPI ditulis tangan dari `internal/proto`, di-host di GitHub Pages. |
+| Dokumentasi API (+3) | Anggota 3 | Dihasilkan dengan `scripts/docs.sh` (swag dan doc2go), di-host di Vercel. |
 | Video (+5) | Bertiga | Semua wajib tampil dan menjelaskan bagiannya. Diunggah ke YouTube publik. |

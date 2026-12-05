@@ -6,7 +6,6 @@ package catalog
 import (
 	"encoding/json"
 	"fmt"
-	"math"
 	"os"
 )
 
@@ -23,10 +22,9 @@ type Discount struct {
 	FixedCut int64   `json:"fixed_cut"`
 }
 
-// KeepPercent is the share of the price left after the discount, in whole
-// percent, so the bill can multiply by an integer.
-func (d Discount) KeepPercent() int64 {
-	return 100 - int64(math.Round(d.Rate*100))
+// Keep is the share of the price left after the discount, 1 − d.
+func (d Discount) Keep() float64 {
+	return 1 - d.Rate
 }
 
 type Catalog struct {
@@ -49,9 +47,8 @@ func Load(path string) (*Catalog, error) {
 		}
 	}
 	for _, d := range c.Discounts {
-		percent := d.Rate * 100
-		if d.Rate < 0 || d.Rate > 1 || math.Abs(percent-math.Round(percent)) > 1e-9 {
-			return nil, fmt.Errorf("%s: diskon %d harus persen bulat antara 0 dan 100", path, d.ID)
+		if d.Rate < 0 || d.Rate > 1 {
+			return nil, fmt.Errorf("%s: diskon %d harus antara 0 dan 1", path, d.ID)
 		}
 		if d.FixedCut < 0 {
 			return nil, fmt.Errorf("%s: potongan diskon %d tidak boleh negatif", path, d.ID)

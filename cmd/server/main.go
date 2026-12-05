@@ -23,6 +23,13 @@ type server struct {
 	store   *store
 }
 
+// @title			API Toko Daring CKKS
+// @version		1.0
+// @description	Server toko yang menghitung saldo dan tagihan langsung pada ciphertext CKKS (Lattigo v6.2.0). Server tidak memegang secret key.
+// @description	Semua bidang biner (parameter, kunci, ciphertext) berupa string Base64 standar dari serialisasi biner Lattigo. Uang dienkripsi dalam rupiah di slot 0.
+// @description	Permintaan yang ditolak tidak mengubah saldo maupun riwayat. Tidak ada autentikasi.
+// @host			localhost:8080
+// @BasePath		/
 func main() {
 	addr := flag.String("addr", "localhost:8080", "alamat server")
 	dataDir := flag.String("data", "var/server", "direktori data server")
@@ -39,6 +46,11 @@ func main() {
 	}
 	s := &server{catalog: c, store: st}
 
+	log.Printf("server di http://%s, data di %s", *addr, *dataDir)
+	log.Fatal(http.ListenAndServe(*addr, s.routes()))
+}
+
+func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /catalog", s.getCatalog)
 	mux.HandleFunc("POST /activate", s.activate)
@@ -46,15 +58,37 @@ func main() {
 	mux.HandleFunc("POST /topup", s.topup)
 	mux.HandleFunc("POST /transact", s.transact)
 	mux.HandleFunc("GET /transactions/{id}", s.transactions)
-
-	log.Printf("server di http://%s, data di %s", *addr, *dataDir)
-	log.Fatal(http.ListenAndServe(*addr, mux))
+	mux.HandleFunc("POST /transact/batch", s.batch)
+	return mux
 }
 
+// getCatalog returns the public product and discount list.
+//
+// @Summary     Katalog produk dan diskon
+// @Description Data terbuka. Contoh: curl http://localhost:8080/catalog
+// @Tags        katalog
+// @Produce     json
+// @Success     200 {object} catalog.Catalog "Daftar produk dan diskon"
+// @Router      /catalog [get]
 func (s *server) getCatalog(w http.ResponseWriter, r *http.Request) {
 	reply(w, s.catalog)
 }
 
+// activate opens an account and keeps its public artifacts.
+//
+// @Summary     Activate: aktifkan akun
+// @Description Menyimpan parameter, public key, relinearization key, dan saldo awal. Server tidak bisa memeriksa bahwa saldo awal bernilai nol.
+// @Description Parameter harus punya minimal tiga modulus Q dan satu modulus P (lihat configs/profiles.json). Ciphertext harus segar: level maksimum, skala bawaan.
+// @Description Contoh: curl -X POST http://localhost:8080/activate -H 'Content-Type: application/json' -d @activate.json
+// @Tags        akun
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Activate true "ID, parameter, kunci publik, dan saldo awal terenkripsi"
+// @Success     200 {object} proto.Balance "Akun aktif, saldo awal dikembalikan"
+// @Failure     400 {object} proto.Problem "JSON, Base64, parameter, kunci, ciphertext, atau ID tidak valid"
+// @Failure     409 {object} proto.Problem "ID sudah aktif"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /activate [post]
 func (s *server) activate(w http.ResponseWriter, r *http.Request) {
 	var req proto.Activate
 	if !decode(w, r, &req) {
@@ -69,15 +103,23 @@ func (s *server) activate(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if err := he.CheckParams(params); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if _, err := he.ParsePublicKey(params, req.PublicKey); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if _, err := he.ParseRelinKey(params, req.RelinKey); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if _, err := he.ParseCiphertext(params, req.InitialBalance); err != nil {
 		fail(w, http.StatusBadRequest, "saldo awal: "+err.Error())
 		return
 	}
-	if len(req.RelinKey) == 0 {
-		fail(w, http.StatusBadRequest, "kunci evaluasi kosong")
-		return
-	}
-	err = s.store.create(&account{UserID: req.UserID, Params: req.Params, Balance: req.InitialBalance}, req.RelinKey)
+	err = s.store.create(&account{UserID: req.UserID, Params: req.Params, Balance: req.InitialBalance}, req.PublicKey, req.RelinKey)
 	if errors.Is(err, errExists) {
 		fail(w, http.StatusConflict, fmt.Sprintf("akun %s sudah aktif", req.UserID))
 		return
@@ -89,6 +131,18 @@ func (s *server) activate(w http.ResponseWriter, r *http.Request) {
 	reply(w, proto.Balance{UserID: req.UserID, Balance: req.InitialBalance})
 }
 
+// balance is CheckBalance.
+//
+// @Summary     CheckBalance: ambil saldo
+// @Description Saldo berada di level maksimum, atau dua level di bawahnya setelah ada pembelian.
+// @Description Contoh: curl http://localhost:8080/balance/alice
+// @Tags        saldo
+// @Produce     json
+// @Param       id path string true "ID pengguna" example(alice)
+// @Success     200 {object} proto.Balance "Saldo terenkripsi"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /balance/{id} [get]
 func (s *server) balance(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	out, err := s.store.view(id, func(a *account) any {
@@ -97,6 +151,20 @@ func (s *server) balance(w http.ResponseWriter, r *http.Request) {
 	s.respond(w, id, out, err)
 }
 
+// topup adds an encrypted amount to the balance.
+//
+// @Summary     Topup: isi saldo
+// @Description saldo = saldo + nominal. Level ciphertext yang lebih tinggi diturunkan dulu agar sama; skala keduanya sudah sama.
+// @Description Contoh: curl -X POST http://localhost:8080/topup -H 'Content-Type: application/json' -d '{"user_id":"alice","amount":"<base64>"}'
+// @Tags        saldo
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Topup true "Nominal terenkripsi (ciphertext segar)"
+// @Success     200 {object} proto.Balance "Saldo baru"
+// @Failure     400 {object} proto.Problem "Muatan atau ciphertext tidak valid"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /topup [post]
 func (s *server) topup(w http.ResponseWriter, r *http.Request) {
 	var req proto.Topup
 	if !decode(w, r, &req) {
@@ -107,7 +175,7 @@ func (s *server) topup(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, badRequest("nominal: " + err.Error())
 		}
-		balance, err := he.ParseCiphertext(a.params, a.Balance)
+		balance, err := he.ParseBalance(a.params, a.Balance)
 		if err != nil {
 			return nil, err
 		}
@@ -123,19 +191,29 @@ func (s *server) topup(w http.ResponseWriter, r *http.Request) {
 	s.respond(w, req.UserID, out, err)
 }
 
+// transact bills a purchase and subtracts it from the balance.
+//
+// @Summary     Transact: beli barang
+// @Description tagihan = harga x jumlah x (1 - d) - k, dengan dua perkalian ciphertext x ciphertext, masing-masing diikuti relinearization dan rescaling.
+// @Description Server mengenkripsi harga, (1 - d), dan k dengan public key pengguna. Kecukupan saldo tidak diperiksa: saldo bisa menjadi negatif.
+// @Description metadata mengenkripsi vektor [ID produk, jumlah, ID diskon] di slot 0 sampai 2. Saldo dan riwayat disimpan bersamaan.
+// @Tags        transaksi
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Transact true "Pilihan katalog, jumlah dan metadata terenkripsi"
+// @Success     200 {object} proto.TransactResult "ID transaksi, tagihan, dan saldo baru"
+// @Failure     400 {object} proto.Problem "Muatan atau ciphertext tidak valid, produk atau diskon tidak ada"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /transact [post]
 func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 	var req proto.Transact
 	if !decode(w, r, &req) {
 		return
 	}
-	product, ok := s.catalog.Product(req.ProductID)
-	if !ok {
-		fail(w, http.StatusBadRequest, fmt.Sprintf("produk %d tidak ada di katalog", req.ProductID))
-		return
-	}
-	discount, ok := s.catalog.Discount(req.DiscountID)
-	if !ok {
-		fail(w, http.StatusBadRequest, fmt.Sprintf("diskon %d tidak ada di katalog", req.DiscountID))
+	product, discount, err := s.lookup(req.ProductID, req.DiscountID)
+	if err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	out, err := s.store.update(req.UserID, func(a *account) (any, error) {
@@ -143,13 +221,23 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, badRequest("kuantitas: " + err.Error())
 		}
-		balance, err := he.ParseCiphertext(a.params, a.Balance)
+		// The metadata is only stored; checking it here keeps a broken
+		// record out of the history.
+		if _, err := he.ParseCiphertext(a.params, req.Metadata); err != nil {
+			return nil, badRequest("metadata: " + err.Error())
+		}
+		balance, err := he.ParseBalance(a.params, a.Balance)
+		if err != nil {
+			return nil, err
+		}
+		pk, rlk, err := s.store.keys(a)
 		if err != nil {
 			return nil, err
 		}
 		// The server cannot compare encrypted numbers, so it never checks
 		// whether the balance covers the bill. The client warns after decrypting.
-		total, err := he.Bill(a.params, quantity, product.Price, discount.KeepPercent(), discount.FixedCut)
+		total, err := he.Bill(a.params, pk, rlk, quantity,
+			[]float64{float64(product.Price)}, []float64{discount.Keep()}, []float64{float64(discount.FixedCut)})
 		if err != nil {
 			return nil, err
 		}
@@ -170,6 +258,7 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 			ProductID:     product.ID,
 			DiscountID:    discount.ID,
 			Quantity:      req.Quantity,
+			Metadata:      req.Metadata,
 			Total:         totalRaw,
 		})
 		return proto.TransactResult{TransactionID: id, Total: totalRaw, Balance: a.Balance}, nil
@@ -177,6 +266,30 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 	s.respond(w, req.UserID, out, err)
 }
 
+// lookup finds the catalog entries a purchase names.
+func (s *server) lookup(productID, discountID int) (catalog.Product, catalog.Discount, error) {
+	product, ok := s.catalog.Product(productID)
+	if !ok {
+		return product, catalog.Discount{}, fmt.Errorf("produk %d tidak ada di katalog", productID)
+	}
+	discount, ok := s.catalog.Discount(discountID)
+	if !ok {
+		return product, discount, fmt.Errorf("diskon %d tidak ada di katalog", discountID)
+	}
+	return product, discount, nil
+}
+
+// transactions is GetTransact, newest first.
+//
+// @Summary     GetTransact: riwayat transaksi
+// @Description Terbaru lebih dulu. Contoh: curl http://localhost:8080/transactions/alice
+// @Tags        transaksi
+// @Produce     json
+// @Param       id path string true "ID pengguna" example(alice)
+// @Success     200 {array} proto.Transaction "Riwayat"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /transactions/{id} [get]
 func (s *server) transactions(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	out, err := s.store.view(id, func(a *account) any {

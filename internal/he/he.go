@@ -1,9 +1,6 @@
 // Package he wraps the Lattigo CKKS calls the shop needs: key generation,
-// single-value encryption, ciphertext checks and the encrypted bill.
-//
-// Money is encrypted in sen (1/100 rupiah). The bill then only multiplies by
-// integers, which in Lattigo costs no level and leaves the scale unchanged, so
-// a balance can absorb any number of purchases without rescaling.
+// encryption, validation of untrusted keys and ciphertexts, and the encrypted
+// bill. Money is encrypted in rupiah.
 package he
 
 import (
@@ -15,8 +12,6 @@ import (
 	"github.com/tuneinsight/lattigo/v6/core/rlwe"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
 )
-
-const SenPerRupiah = 100
 
 // LoadProfile reads one named parameter set from configs/profiles.json.
 func LoadProfile(path, name string) (ckks.Parameters, error) {
@@ -35,60 +30,60 @@ func LoadProfile(path, name string) (ckks.Parameters, error) {
 	return ckks.NewParametersFromLiteral(literal)
 }
 
-func ParseParams(raw []byte) (ckks.Parameters, error) {
-	var params ckks.Parameters
-	if err := params.UnmarshalBinary(raw); err != nil {
-		return ckks.Parameters{}, errors.New("parameter CKKS tidak valid")
+// Limits on parameters from the network: building the rings of a huge set
+// would exhaust memory.
+const (
+	maxParamsBytes = 4096
+	maxLogN        = 15
+	maxPrimes      = 24
+)
+
+func ParseParams(raw []byte) (params ckks.Parameters, err error) {
+	bad := errors.New("parameter CKKS tidak valid")
+	var size struct {
+		LogN       int
+		Q, P       []uint64
+		LogQ, LogP []int
+	}
+	if len(raw) > maxParamsBytes || json.Unmarshal(raw, &size) != nil || size.LogN > maxLogN ||
+		len(size.Q)+len(size.P)+len(size.LogQ)+len(size.LogP) > maxPrimes {
+		return ckks.Parameters{}, bad
+	}
+	defer func() {
+		if recover() != nil {
+			params, err = ckks.Parameters{}, bad
+		}
+	}()
+	if params.UnmarshalBinary(raw) != nil {
+		return ckks.Parameters{}, bad
 	}
 	return params, nil
 }
 
-// ParseCiphertext decodes a ciphertext and rejects any that the shop did not
-// produce: wrong ring, wrong degree, or a level or scale other than the
-// fresh-encryption ones every stored value keeps.
+// ParseCiphertext decodes a ciphertext sent by a client and rejects any that
+// is not a fresh encryption: wrong ring, degree, level or scale.
 func ParseCiphertext(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, error) {
-	ct := new(rlwe.Ciphertext)
-	if err := ct.UnmarshalBinary(raw); err != nil {
-		return nil, errors.New("ciphertext tidak valid")
-	}
-	switch {
-	case ct.LogN() != params.LogN():
-		return nil, errors.New("ciphertext memakai ring yang berbeda")
-	case ct.Degree() != 1:
-		return nil, errors.New("ciphertext harus berderajat 1")
-	case ct.Level() != params.MaxLevel():
-		return nil, errors.New("level ciphertext tidak sesuai parameter")
-	case ct.Scale.Cmp(params.DefaultScale()) != 0:
-		return nil, errors.New("skala ciphertext tidak sesuai parameter")
-	}
-	return ct, nil
+	return parse(params, raw, params.MaxLevel())
 }
 
-// Bill returns quantity × price × keepPercent − cut × 100, which is the
-// spec's t = p × q × (1 − d) − k in sen.
-func Bill(params ckks.Parameters, quantity *rlwe.Ciphertext, price, keepPercent, cut int64) (*rlwe.Ciphertext, error) {
-	// No relinearization key: every operation here has a plaintext integer
-	// operand, never a second ciphertext.
-	eval := ckks.NewEvaluator(params, nil)
-	total, err := eval.MulNew(quantity, price)
-	if err != nil {
-		return nil, err
-	}
-	if err := eval.Mul(total, keepPercent, total); err != nil {
-		return nil, err
-	}
-	if err := eval.Sub(total, cut*SenPerRupiah, total); err != nil {
-		return nil, err
-	}
-	return total, nil
+// ParseBalance decodes a balance or bill the server stored: either still
+// fresh, or at the level a bill ends on.
+func ParseBalance(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, error) {
+	return parse(params, raw, params.MaxLevel(), params.MaxLevel()-BillDepth)
 }
 
-func Add(params ckks.Parameters, a, b *rlwe.Ciphertext) (*rlwe.Ciphertext, error) {
-	return ckks.NewEvaluator(params, nil).AddNew(a, b)
-}
-
-func Sub(params ckks.Parameters, a, b *rlwe.Ciphertext) (*rlwe.Ciphertext, error) {
-	return ckks.NewEvaluator(params, nil).SubNew(a, b)
+func parse(params ckks.Parameters, raw []byte, levels ...int) (*rlwe.Ciphertext, error) {
+	for _, level := range levels {
+		ct, err := loadCiphertext(params, raw, level)
+		if err != nil {
+			continue
+		}
+		if ct.Scale.Cmp(params.DefaultScale()) != 0 {
+			break
+		}
+		return ct, nil
+	}
+	return nil, errors.New("ciphertext tidak valid atau tidak sesuai parameter")
 }
 
 // Keys is one account's key material. Secret is nil when the device holds
@@ -113,11 +108,7 @@ func (k *Keys) Encrypt(v float64) ([]byte, error) {
 
 // EncryptVector encodes values into the first slots, in order.
 func (k *Keys) EncryptVector(values []float64) ([]byte, error) {
-	pt := ckks.NewPlaintext(k.Params, k.Params.MaxLevel())
-	if err := ckks.NewEncoder(k.Params).Encode(values, pt); err != nil {
-		return nil, err
-	}
-	ct, err := rlwe.NewEncryptor(k.Params, k.Public).EncryptNew(pt)
+	ct, err := encryptAt(k.Params, k.Public, values, k.Params.MaxLevel(), k.Params.DefaultScale())
 	if err != nil {
 		return nil, err
 	}
@@ -140,9 +131,13 @@ func (k *Keys) DecryptVector(raw []byte, n int) ([]float64, error) {
 	if k.Secret == nil {
 		return nil, ErrNoSecret
 	}
-	ct := new(rlwe.Ciphertext)
-	if err := ct.UnmarshalBinary(raw); err != nil {
-		return nil, errors.New("ciphertext tidak valid")
+	levels := make([]int, k.Params.MaxLevel()+1)
+	for i := range levels {
+		levels[i] = i
+	}
+	ct, err := parse(k.Params, raw, levels...)
+	if err != nil {
+		return nil, err
 	}
 	values := make([]float64, k.Params.MaxSlots())
 	pt := rlwe.NewDecryptor(k.Params, k.Secret).DecryptNew(ct)
@@ -186,17 +181,16 @@ func (f *KeyFile) Keys() (*Keys, error) {
 	if err != nil {
 		return nil, err
 	}
-	k := &Keys{Params: params, Public: new(rlwe.PublicKey), Relin: new(rlwe.RelinearizationKey)}
-	if err := k.Public.UnmarshalBinary(f.Public); err != nil {
-		return nil, errors.New("kunci publik tidak valid")
+	k := &Keys{Params: params}
+	if k.Public, err = ParsePublicKey(params, f.Public); err != nil {
+		return nil, err
 	}
-	if err := k.Relin.UnmarshalBinary(f.Relin); err != nil {
-		return nil, errors.New("kunci evaluasi tidak valid")
+	if k.Relin, err = ParseRelinKey(params, f.Relin); err != nil {
+		return nil, err
 	}
 	if len(f.Secret) > 0 {
-		k.Secret = new(rlwe.SecretKey)
-		if err := k.Secret.UnmarshalBinary(f.Secret); err != nil {
-			return nil, errors.New("kunci rahasia tidak valid")
+		if k.Secret, err = parseSecretKey(params, f.Secret); err != nil {
+			return nil, err
 		}
 	}
 	return k, nil

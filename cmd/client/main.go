@@ -205,7 +205,7 @@ func (c *client) topup(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	amount, err := keys.Encrypt(req.Amount * he.SenPerRupiah)
+	amount, err := keys.Encrypt(req.Amount)
 	if err != nil {
 		fail(w, err)
 		return
@@ -382,16 +382,16 @@ func decryptMetadata(keys *he.Keys, t proto.Transaction) (*Sealed, error) {
 	return &Sealed{Value: value, Ciphertext: t.Metadata, Bytes: len(t.Metadata)}, nil
 }
 
-// money decrypts a ciphertext in sen and returns it in rupiah.
+// money decrypts an amount in rupiah.
 func money(keys *he.Keys, raw []byte) (*Sealed, error) {
-	sen, err := keys.Decrypt(raw)
+	value, err := keys.Decrypt(raw)
 	if errors.Is(err, he.ErrNoSecret) {
 		return nil, problem(http.StatusConflict, err.Error())
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &Sealed{Value: sen / he.SenPerRupiah, Ciphertext: raw, Bytes: len(raw)}, nil
+	return &Sealed{Value: value, Ciphertext: raw, Bytes: len(raw)}, nil
 }
 
 func (c *client) keyPath(id string) string {

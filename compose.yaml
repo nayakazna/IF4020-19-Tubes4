@@ -1,0 +1,31 @@
+# Local testing only: both ports are bound to this machine.
+#
+#   docker compose up -d --build          GUI at http://localhost:8081
+#   NKASHOP_SERVER=http://localhost:8080 go test ./tests/...
+#   NKASHOP_PROFILE=besar docker compose up -d
+#   docker compose down                   keeps data; add -v to wipe it
+services:
+  server:
+    build:
+      context: .
+      target: server
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - server-data:/app/var/server
+
+  client:
+    build:
+      context: .
+      target: client
+    command: ["-server", "http://server:8080", "-profile", "${NKASHOP_PROFILE:-kecil}"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - client-keys:/app/var/client
+    depends_on:
+      - server
+
+volumes:
+  server-data:
+  client-keys:
