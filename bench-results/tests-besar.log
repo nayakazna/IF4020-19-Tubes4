@@ -1,0 +1,130 @@
+?   	nkashop/tests/bench	[no test files]
+=== RUN   TestU02KeyAndSessionPersistence
+=== RUN   TestU02KeyAndSessionPersistence/tanpa_kunci_saldo_tidak_bisa_dibaca
+=== RUN   TestU02KeyAndSessionPersistence/kunci_tidak_dibangkitkan_ulang
+=== RUN   TestU02KeyAndSessionPersistence/saldo_tetap
+    persistence_test.go:150: saldo setelah restart: dekripsi 54234.4999965575, acuan 54234.50, galat absolut 3.44e-06
+=== RUN   TestU02KeyAndSessionPersistence/riwayat_tetap
+    persistence_test.go:169: tagihan setelah restart: dekripsi 22000.0000034425, acuan 22000.00, galat absolut 3.44e-06
+=== RUN   TestU02KeyAndSessionPersistence/sesi_berlanjut
+    persistence_test.go:175: saldo setelah topup pascarestart: dekripsi 54334.4999965573, acuan 54334.50, galat absolut 3.44e-06
+--- PASS: TestU02KeyAndSessionPersistence (3.51s)
+    --- PASS: TestU02KeyAndSessionPersistence/tanpa_kunci_saldo_tidak_bisa_dibaca (0.00s)
+    --- PASS: TestU02KeyAndSessionPersistence/kunci_tidak_dibangkitkan_ulang (0.08s)
+    --- PASS: TestU02KeyAndSessionPersistence/saldo_tetap (0.07s)
+    --- PASS: TestU02KeyAndSessionPersistence/riwayat_tetap (0.10s)
+    --- PASS: TestU02KeyAndSessionPersistence/sesi_berlanjut (0.11s)
+=== RUN   TestU03UserIsolation
+=== RUN   TestU03UserIsolation/saldo_masing-masing_benar
+    persistence_test.go:197: saldo A: dekripsi 6250.0000016983, acuan 6250.00, galat absolut 1.7e-06
+    persistence_test.go:198: saldo B: dekripsi 82500.0000005081, acuan 82500.00, galat absolut 5.08e-07
+=== RUN   TestU03UserIsolation/riwayat_terpisah
+=== RUN   TestU03UserIsolation/transaksi_B_tidak_menyentuh_A
+=== RUN   TestU03UserIsolation/kunci_B_tidak_memulihkan_nilai_A
+    persistence_test.go:233: saldo A didekripsi dengan kunci B: 1.84011e+17 (acuan 6250.00)
+    persistence_test.go:233: tagihan A didekripsi dengan kunci B: -2.58682e+19 (acuan 33750.00)
+=== RUN   TestU03UserIsolation/kunci_B_tidak_memulihkan_metadata_A
+    persistence_test.go:246: metadata A didekripsi dengan kunci B: [-2.04827e+45 3.86005e+46 8.73937e+45] (acuan [1 3 1])
+--- PASS: TestU03UserIsolation (0.91s)
+    --- PASS: TestU03UserIsolation/saldo_masing-masing_benar (0.03s)
+    --- PASS: TestU03UserIsolation/riwayat_terpisah (0.06s)
+    --- PASS: TestU03UserIsolation/transaksi_B_tidak_menyentuh_A (0.06s)
+    --- PASS: TestU03UserIsolation/kunci_B_tidak_memulihkan_nilai_A (0.02s)
+    --- PASS: TestU03UserIsolation/kunci_B_tidak_memulihkan_metadata_A (0.04s)
+=== RUN   TestU01ActivateAndInitialBalance
+    scenarios_test.go:28: saldo awal: dekripsi 0.0000000001, acuan 0.00, galat absolut 1.32e-10
+    scenarios_test.go:29: ukuran ciphertext saldo: 1048942 byte biner, 1398592 byte Base64
+=== RUN   TestU01ActivateAndInitialBalance/aktivasi_ulang_ditolak
+--- PASS: TestU01ActivateAndInitialBalance (0.24s)
+    --- PASS: TestU01ActivateAndInitialBalance/aktivasi_ulang_ditolak (0.07s)
+=== RUN   TestU04RepeatedTopup
+    scenarios_test.go:47: saldo setelah topup ke-1: dekripsi 50000.0000000002, acuan 50000.00, galat absolut 2.33e-10
+    scenarios_test.go:47: saldo setelah topup ke-2: dekripsi 62345.6700000003, acuan 62345.67, galat absolut 2.69e-10
+    scenarios_test.go:47: saldo setelah topup ke-3: dekripsi 62346.1700000004, acuan 62346.17, galat absolut 3.78e-10
+    scenarios_test.go:47: saldo setelah topup ke-4: dekripsi 162346.1700000004, acuan 162346.17, galat absolut 4.07e-10
+    scenarios_test.go:47: saldo setelah topup ke-5: dekripsi 162346.1800000005, acuan 162346.18, galat absolut 5.24e-10
+    scenarios_test.go:47: saldo setelah topup ke-6: dekripsi 169846.4300000006, acuan 169846.43, galat absolut 5.82e-10
+--- PASS: TestU04RepeatedTopup (0.57s)
+=== RUN   TestU08InvalidPayload
+=== RUN   TestU08InvalidPayload/topup:_bukan_JSON
+=== RUN   TestU08InvalidPayload/topup:_user_id_bertipe_angka
+=== RUN   TestU08InvalidPayload/topup:_Base64_tidak_valid
+=== RUN   TestU08InvalidPayload/topup:_biner_gagal_dimuat
+=== RUN   TestU08InvalidPayload/topup:_nominal_kosong
+=== RUN   TestU08InvalidPayload/transact:_bukan_JSON
+=== RUN   TestU08InvalidPayload/transact:_product_id_bertipe_string
+=== RUN   TestU08InvalidPayload/transact:_produk_tidak_ada
+=== RUN   TestU08InvalidPayload/transact:_diskon_tidak_ada
+=== RUN   TestU08InvalidPayload/transact:_kuantitas_gagal_dimuat
+=== RUN   TestU08InvalidPayload/activate:_bukan_JSON
+=== RUN   TestU08InvalidPayload/activate:_parameter_tidak_valid
+=== RUN   TestU08InvalidPayload/activate:_ID_tidak_valid
+=== RUN   TestU08InvalidPayload/ciphertext_dari_profil_lain
+--- PASS: TestU08InvalidPayload (0.52s)
+    --- PASS: TestU08InvalidPayload/topup:_bukan_JSON (0.00s)
+    --- PASS: TestU08InvalidPayload/topup:_user_id_bertipe_angka (0.00s)
+    --- PASS: TestU08InvalidPayload/topup:_Base64_tidak_valid (0.00s)
+    --- PASS: TestU08InvalidPayload/topup:_biner_gagal_dimuat (0.01s)
+    --- PASS: TestU08InvalidPayload/topup:_nominal_kosong (0.01s)
+    --- PASS: TestU08InvalidPayload/transact:_bukan_JSON (0.00s)
+    --- PASS: TestU08InvalidPayload/transact:_product_id_bertipe_string (0.00s)
+    --- PASS: TestU08InvalidPayload/transact:_produk_tidak_ada (0.03s)
+    --- PASS: TestU08InvalidPayload/transact:_diskon_tidak_ada (0.01s)
+    --- PASS: TestU08InvalidPayload/transact:_kuantitas_gagal_dimuat (0.01s)
+    --- PASS: TestU08InvalidPayload/activate:_bukan_JSON (0.00s)
+    --- PASS: TestU08InvalidPayload/activate:_parameter_tidak_valid (0.04s)
+    --- PASS: TestU08InvalidPayload/activate:_ID_tidak_valid (0.04s)
+    --- PASS: TestU08InvalidPayload/ciphertext_dari_profil_lain (0.03s)
+=== RUN   TestU08TamperedCiphertext
+    scenarios_test.go:131: server menerima ciphertext yang diubah; saldo terdekripsi -25314973348606778829120228639986300299857887232.000000, acuan 1000, galat -2.53e+46
+--- PASS: TestU08TamperedCiphertext (0.20s)
+=== RUN   TestU10InactiveAccount
+=== RUN   TestU10InactiveAccount/CheckBalance
+=== RUN   TestU10InactiveAccount/Topup
+=== RUN   TestU10InactiveAccount/Transact
+=== RUN   TestU10InactiveAccount/GetTransact
+=== RUN   TestU10InactiveAccount/CheckBalance_dengan_ID_tidak_valid
+--- PASS: TestU10InactiveAccount (0.09s)
+    --- PASS: TestU10InactiveAccount/CheckBalance (0.00s)
+    --- PASS: TestU10InactiveAccount/Topup (0.02s)
+    --- PASS: TestU10InactiveAccount/Transact (0.05s)
+    --- PASS: TestU10InactiveAccount/GetTransact (0.00s)
+    --- PASS: TestU10InactiveAccount/CheckBalance_dengan_ID_tidak_valid (0.00s)
+=== RUN   TestU05TransactAndHistory
+    transact_test.go:46: tagihan tanpa diskon: dekripsi 24999.9999995857, acuan 25000.00, galat absolut 4.14e-07
+    transact_test.go:47: saldo setelah tanpa diskon: dekripsi 175000.0000004143, acuan 175000.00, galat absolut 4.14e-07
+    transact_test.go:46: tagihan diskon persentase: dekripsi 21600.0000002174, acuan 21600.00, galat absolut 2.17e-07
+    transact_test.go:47: saldo setelah diskon persentase: dekripsi 153400.0000001969, acuan 153400.00, galat absolut 1.97e-07
+    transact_test.go:46: tagihan potongan tetap: dekripsi 14499.9999995339, acuan 14500.00, galat absolut 4.66e-07
+    transact_test.go:47: saldo setelah potongan tetap: dekripsi 138900.0000006629, acuan 138900.00, galat absolut 6.63e-07
+    transact_test.go:46: tagihan kombinasi: dekripsi 44500.0000011707, acuan 44500.00, galat absolut 1.17e-06
+    transact_test.go:47: saldo setelah kombinasi: dekripsi 94399.9999994923, acuan 94400.00, galat absolut 5.08e-07
+    transact_test.go:46: tagihan kombinasi, kuantitas besar: dekripsi 71499.9999922473, acuan 71500.00, galat absolut 7.75e-06
+    transact_test.go:47: saldo setelah kombinasi, kuantitas besar: dekripsi 22900.0000072451, acuan 22900.00, galat absolut 7.25e-06
+    transact_test.go:50: saldo akhir lewat CheckBalance: dekripsi 22900.0000072451, acuan 22900.00, galat absolut 7.25e-06
+    transact_test.go:68: riwayat[0] kombinasi, kuantitas besar kuantitas: dekripsi 9.9999999999, acuan 10.00, galat absolut 9.72e-11
+    transact_test.go:69: riwayat[0] kombinasi, kuantitas besar tagihan: dekripsi 71499.9999922473, acuan 71500.00, galat absolut 7.75e-06
+    transact_test.go:70: riwayat[0] kombinasi, kuantitas besar: metadata terdekripsi [2.000000 10.000000 3.000000]
+    transact_test.go:68: riwayat[1] kombinasi kuantitas: dekripsi 4.0000000000, acuan 4.00, galat absolut 4.34e-11
+    transact_test.go:69: riwayat[1] kombinasi tagihan: dekripsi 44500.0000011707, acuan 44500.00, galat absolut 1.17e-06
+    transact_test.go:70: riwayat[1] kombinasi: metadata terdekripsi [1.000000 4.000000 3.000000]
+    transact_test.go:68: riwayat[2] potongan tetap kuantitas: dekripsi 1.0000000000, acuan 1.00, galat absolut 4.63e-11
+    transact_test.go:69: riwayat[2] potongan tetap tagihan: dekripsi 14499.9999995339, acuan 14500.00, galat absolut 4.66e-07
+    transact_test.go:70: riwayat[2] potongan tetap: metadata terdekripsi [3.000000 1.000000 2.000000]
+    transact_test.go:68: riwayat[3] diskon persentase kuantitas: dekripsi 3.0000000000, acuan 3.00, galat absolut 1.16e-11
+    transact_test.go:69: riwayat[3] diskon persentase tagihan: dekripsi 21600.0000002174, acuan 21600.00, galat absolut 2.17e-07
+    transact_test.go:70: riwayat[3] diskon persentase: metadata terdekripsi [2.000000 3.000000 1.000000]
+    transact_test.go:68: riwayat[4] tanpa diskon kuantitas: dekripsi 2.0000000000, acuan 2.00, galat absolut 4.9e-11
+    transact_test.go:69: riwayat[4] tanpa diskon tagihan: dekripsi 24999.9999995857, acuan 25000.00, galat absolut 4.14e-07
+    transact_test.go:70: riwayat[4] tanpa diskon: metadata terdekripsi [1.000000 2.000000 0.000000]
+--- PASS: TestU05TransactAndHistory (1.36s)
+=== RUN   TestU06InsufficientBalance
+    transact_test.go:112: tagihan: dekripsi 30000.0000023543, acuan 30000.00, galat absolut 2.35e-06
+    transact_test.go:116: saldo setelah transaksi: dekripsi -20000.0000023541, acuan -20000.00, galat absolut 2.35e-06
+    transact_test.go:120: saldo negatif lewat CheckBalance: dekripsi -20000.0000023541, acuan -20000.00, galat absolut 2.35e-06
+=== RUN   TestU06InsufficientBalance/topup_menutup_kekurangan
+    transact_test.go:128: saldo setelah topup: dekripsi 4999.9999976459, acuan 5000.00, galat absolut 2.35e-06
+--- PASS: TestU06InsufficientBalance (0.46s)
+    --- PASS: TestU06InsufficientBalance/topup_menutup_kekurangan (0.09s)
+PASS
+ok  	nkashop/tests/e2e	10.238s

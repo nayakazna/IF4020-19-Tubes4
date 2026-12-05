@@ -1,0 +1,729 @@
+?   	nkashop/cmd/client	[no test files]
+=== RUN   TestBatchMatchesOneByOne
+=== RUN   TestBatchMatchesOneByOne/2_tagihan
+=== RUN   TestBatchMatchesOneByOne/8_tagihan
+--- PASS: TestBatchMatchesOneByOne (1.29s)
+    --- PASS: TestBatchMatchesOneByOne/2_tagihan (0.34s)
+    --- PASS: TestBatchMatchesOneByOne/8_tagihan (0.95s)
+=== RUN   TestBatchRejects
+=== RUN   TestBatchRejects/tanpa_item
+=== RUN   TestBatchRejects/melebihi_kapasitas
+=== RUN   TestBatchRejects/produk_tidak_ada
+=== RUN   TestBatchRejects/diskon_tidak_ada
+=== RUN   TestBatchRejects/kuantitas_tidak_ada
+=== RUN   TestBatchRejects/akun_belum_aktif
+--- PASS: TestBatchRejects (0.12s)
+    --- PASS: TestBatchRejects/tanpa_item (0.02s)
+    --- PASS: TestBatchRejects/melebihi_kapasitas (0.01s)
+    --- PASS: TestBatchRejects/produk_tidak_ada (0.00s)
+    --- PASS: TestBatchRejects/diskon_tidak_ada (0.00s)
+    --- PASS: TestBatchRejects/kuantitas_tidak_ada (0.01s)
+    --- PASS: TestBatchRejects/akun_belum_aktif (0.01s)
+=== RUN   TestActivateKeepsPublicKeys
+--- PASS: TestActivateKeepsPublicKeys (0.11s)
+=== RUN   TestActivateRejectsBadKeys
+=== RUN   TestActivateRejectsBadKeys/relin_key_sampah
+=== RUN   TestActivateRejectsBadKeys/relin_key_profil_lain
+=== RUN   TestActivateRejectsBadKeys/relin_key_diisi_publik
+=== RUN   TestActivateRejectsBadKeys/public_key_kosong
+=== RUN   TestActivateRejectsBadKeys/public_key_sampah
+=== RUN   TestActivateRejectsBadKeys/public_key_profil_lain
+=== RUN   TestActivateRejectsBadKeys/relin_key_kosong
+--- PASS: TestActivateRejectsBadKeys (0.23s)
+    --- PASS: TestActivateRejectsBadKeys/relin_key_sampah (0.02s)
+    --- PASS: TestActivateRejectsBadKeys/relin_key_profil_lain (0.06s)
+    --- PASS: TestActivateRejectsBadKeys/relin_key_diisi_publik (0.02s)
+    --- PASS: TestActivateRejectsBadKeys/public_key_kosong (0.03s)
+    --- PASS: TestActivateRejectsBadKeys/public_key_sampah (0.03s)
+    --- PASS: TestActivateRejectsBadKeys/public_key_profil_lain (0.03s)
+    --- PASS: TestActivateRejectsBadKeys/relin_key_kosong (0.02s)
+=== RUN   TestTransactUpdatesEncryptedBalance
+--- PASS: TestTransactUpdatesEncryptedBalance (0.31s)
+=== RUN   TestTransactKeepsMetadata
+--- PASS: TestTransactKeepsMetadata (0.16s)
+=== RUN   TestTransactRequiresMetadata
+=== RUN   TestTransactRequiresMetadata/tidak_ada
+=== RUN   TestTransactRequiresMetadata/sampah
+--- PASS: TestTransactRequiresMetadata (0.16s)
+    --- PASS: TestTransactRequiresMetadata/tidak_ada (0.03s)
+    --- PASS: TestTransactRequiresMetadata/sampah (0.02s)
+=== RUN   TestTruncatedCiphertextsChangeNothing
+--- PASS: TestTruncatedCiphertextsChangeNothing (0.24s)
+PASS
+ok  	nkashop/cmd/server	3.175s
+?   	nkashop/internal/catalog	[no test files]
+=== RUN   TestBillMatchesSpecExample
+=== RUN   TestBillMatchesSpecExample/kecil
+=== RUN   TestBillMatchesSpecExample/besar
+--- PASS: TestBillMatchesSpecExample (0.15s)
+    --- PASS: TestBillMatchesSpecExample/kecil (0.06s)
+    --- PASS: TestBillMatchesSpecExample/besar (0.10s)
+=== RUN   TestBillDiscountsAndLargeAmounts
+=== RUN   TestBillDiscountsAndLargeAmounts/kecil
+=== RUN   TestBillDiscountsAndLargeAmounts/besar
+--- PASS: TestBillDiscountsAndLargeAmounts (0.33s)
+    --- PASS: TestBillDiscountsAndLargeAmounts/kecil (0.11s)
+    --- PASS: TestBillDiscountsAndLargeAmounts/besar (0.22s)
+=== RUN   TestBalanceSurvivesManyOperations
+=== RUN   TestBalanceSurvivesManyOperations/kecil
+=== RUN   TestBalanceSurvivesManyOperations/besar
+--- PASS: TestBalanceSurvivesManyOperations (2.89s)
+    --- PASS: TestBalanceSurvivesManyOperations/kecil (1.00s)
+    --- PASS: TestBalanceSurvivesManyOperations/besar (1.89s)
+=== RUN   TestParseRejectsUnexpectedLevels
+--- PASS: TestParseRejectsUnexpectedLevels (0.03s)
+=== RUN   TestMetadataVectorRoundTrip
+--- PASS: TestMetadataVectorRoundTrip (0.02s)
+=== RUN   TestDepthChainRunsOutOfLevels
+=== RUN   TestDepthChainRunsOutOfLevels/kecil
+    probe_test.go:23: {Multiplication:1 Level:2 Log2Scale:40 Want:1500 Got:1499.9999991371385 Failure:}
+    probe_test.go:23: {Multiplication:2 Level:1 Log2Scale:40 Want:2250 Got:2250.0000015491178 Failure:}
+    probe_test.go:23: {Multiplication:3 Level:0 Log2Scale:40 Want:3375 Got:3375.0000045231563 Failure:}
+    probe_test.go:23: {Multiplication:4 Level:0 Log2Scale:80 Want:5062.5 Got:4.933255681194688e-08 Failure:cannot Rescale: input Ciphertext level is too low}
+=== RUN   TestDepthChainRunsOutOfLevels/besar
+    probe_test.go:23: {Multiplication:1 Level:2 Log2Scale:45 Want:1500 Got:1500.0000000023574 Failure:}
+    probe_test.go:23: {Multiplication:2 Level:1 Log2Scale:45 Want:2250 Got:2249.9999999508937 Failure:}
+    probe_test.go:23: {Multiplication:3 Level:0 Log2Scale:45 Want:3375 Got:3374.999999918986 Failure:}
+    probe_test.go:23: {Multiplication:4 Level:0 Log2Scale:90 Want:5062.5 Got:-7.241241896031712e-09 Failure:cannot Rescale: input Ciphertext level is too low}
+--- PASS: TestDepthChainRunsOutOfLevels (0.15s)
+    --- PASS: TestDepthChainRunsOutOfLevels/kecil (0.05s)
+    --- PASS: TestDepthChainRunsOutOfLevels/besar (0.10s)
+=== RUN   TestWrongRelinKeyGivesWrongBill
+=== RUN   TestWrongRelinKeyGivesWrongBill/kecil
+    probe_test.go:49: dekripsi -1.58281e+16, acuan 22000
+=== RUN   TestWrongRelinKeyGivesWrongBill/besar
+    probe_test.go:49: dekripsi 1.78859e+19, acuan 22000
+--- PASS: TestWrongRelinKeyGivesWrongBill (0.13s)
+    --- PASS: TestWrongRelinKeyGivesWrongBill/kecil (0.04s)
+    --- PASS: TestWrongRelinKeyGivesWrongBill/besar (0.08s)
+=== RUN   TestBrokenBinariesAreRejected
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_247
+=== RUN   TestBrokenBinariesAreRejected/parameter/teks
+=== RUN   TestBrokenBinariesAreRejected/parameter/nol_semua
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_0
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_58
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_114
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_233
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_107
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_135
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_142
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_226
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_16
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_23
+=== RUN   TestBrokenBinariesAreRejected/parameter/0xff_semua
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_1
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_30
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_37
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_93
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_149
+=== RUN   TestBrokenBinariesAreRejected/parameter/satu_byte_lebih
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_100
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_170
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_177
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_184
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_212
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_121
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_44
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_79
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_86
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_156
+=== RUN   TestBrokenBinariesAreRejected/parameter/kosong
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_9
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_51
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_198
+=== RUN   TestBrokenBinariesAreRejected/parameter/terpotong_separuh
+=== RUN   TestBrokenBinariesAreRejected/parameter/kurang_satu_byte
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_2
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_65
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_72
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_191
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_219
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_240
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_8
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_128
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_163
+=== RUN   TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_205
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_191
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_310
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_0
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_58
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_135
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_1
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_86
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_247
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_254
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_380
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/terpotong_separuh
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_226
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_268
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_303
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/kurang_satu_byte
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_16
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_93
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_198
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_366
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_261
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_23
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_30
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_107
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_156
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_163
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_170
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_233
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_121
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_177
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_184
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_282
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_289
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_275
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_352
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_72
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_205
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_296
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_331
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_345
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_114
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_142
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_212
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_2
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_9
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_100
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_8
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_37
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_44
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_65
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_338
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_394
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/teks
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_79
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_324
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_359
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_240
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_317
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/satu_byte_lebih
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_51
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_373
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_387
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/kosong
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/nol_semua
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_149
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_219
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/0xff_semua
+=== RUN   TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_128
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_212
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_380
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_387
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_114
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/satu_byte_lebih
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_37
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_345
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/kosong
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/nol_semua
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_23
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_317
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_79
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_107
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_9
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_303
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_324
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/kurang_satu_byte
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_170
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_310
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_331
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_254
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_268
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_282
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/0xff_semua
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_51
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_65
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_177
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_226
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_289
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_373
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_128
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_142
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_184
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_352
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_100
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/terpotong_separuh
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_149
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_191
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_247
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_359
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_121
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_0
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_8
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_30
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_72
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_93
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_233
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/teks
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_1
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_58
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_156
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_44
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_135
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_205
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_219
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_275
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_366
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_394
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_2
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_86
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_163
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_198
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_240
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_261
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_296
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_338
+=== RUN   TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_16
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/kurang_satu_byte
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_23
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_65
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_128
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_212
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_93
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_142
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_303
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_366
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/teks
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_44
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_317
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/terpotong_separuh
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_37
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_177
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_359
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_114
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_8
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_9
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_30
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_107
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_135
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_156
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_170
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_58
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_86
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_233
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_282
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_296
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/nol_semua
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_163
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_247
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_310
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/0xff_semua
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_1
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_191
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_373
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_16
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_100
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_226
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_261
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_51
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_79
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_149
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_275
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_324
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_338
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_2
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_198
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_0
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_184
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_205
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_219
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_240
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_394
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/kosong
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_387
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_72
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_254
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_289
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/satu_byte_lebih
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_268
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_331
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_121
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_345
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_352
+=== RUN   TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_380
+--- PASS: TestBrokenBinariesAreRejected (0.39s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_247 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/teks (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/nol_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_0 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_58 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_114 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_233 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_107 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_135 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_142 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_226 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_16 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_23 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/0xff_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_1 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_30 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_37 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_93 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_149 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/satu_byte_lebih (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_100 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_170 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_177 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_184 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_212 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_121 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_44 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_79 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_86 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_156 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/kosong (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_9 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_51 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_198 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/terpotong_separuh (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/kurang_satu_byte (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_2 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_65 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_72 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_191 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_219 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_240 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_8 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_128 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_163 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/parameter/panjang_palsu_di_205 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_191 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_310 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_0 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_58 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_135 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_1 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_86 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_247 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_254 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_380 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/terpotong_separuh (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_226 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_268 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_303 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/kurang_satu_byte (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_16 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_93 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_198 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_366 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_261 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_23 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_30 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_107 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_156 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_163 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_170 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_233 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_121 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_177 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_184 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_282 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_289 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_275 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_352 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_72 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_205 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_296 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_331 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_345 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_114 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_142 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_212 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_2 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_9 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_100 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_8 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_37 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_44 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_65 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_338 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_394 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/teks (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_79 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_324 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_359 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_240 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_317 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/satu_byte_lebih (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_51 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_373 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_387 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/kosong (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/nol_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_149 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_219 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/0xff_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_publik/panjang_palsu_di_128 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_212 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_380 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_387 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_114 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/satu_byte_lebih (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_37 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_345 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/kosong (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/nol_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_23 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_317 (0.01s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_79 (0.01s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_107 (0.01s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_9 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_303 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_324 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/kurang_satu_byte (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_170 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_310 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_331 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_254 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_268 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_282 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/0xff_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_51 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_65 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_177 (0.01s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_226 (0.01s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_289 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_373 (0.01s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_128 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_142 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_184 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_352 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_100 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/terpotong_separuh (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_149 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_191 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_247 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_359 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_121 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_0 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_8 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_30 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_72 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_93 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_233 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/teks (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_1 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_58 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_156 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_44 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_135 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_205 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_219 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_275 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_366 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_394 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_2 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_86 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_163 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_198 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_240 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_261 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_296 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_338 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/kunci_evaluasi/panjang_palsu_di_16 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/kurang_satu_byte (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_23 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_65 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_128 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_212 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_93 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_142 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_303 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_366 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/teks (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_44 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_317 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/terpotong_separuh (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_37 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_177 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_359 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_114 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_8 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_9 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_30 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_107 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_135 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_156 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_170 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_58 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_86 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_233 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_282 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_296 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/nol_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_163 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_247 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_310 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/0xff_semua (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_1 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_191 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_373 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_16 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_100 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_226 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_261 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_51 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_79 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_149 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_275 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_324 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_338 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_2 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_198 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_0 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_184 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_205 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_219 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_240 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_394 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/kosong (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_387 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_72 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_254 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_289 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/satu_byte_lebih (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_268 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_331 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_121 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_345 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_352 (0.00s)
+    --- PASS: TestBrokenBinariesAreRejected/ciphertext/panjang_palsu_di_380 (0.00s)
+=== RUN   TestKeyFileRejectsTruncatedSecret
+--- PASS: TestKeyFileRejectsTruncatedSecret (0.03s)
+PASS
+ok  	nkashop/internal/he	6.510s
+?   	nkashop/internal/proto	[no test files]
+?   	nkashop/tests/bench	[no test files]
+=== RUN   TestU02KeyAndSessionPersistence
+=== RUN   TestU02KeyAndSessionPersistence/tanpa_kunci_saldo_tidak_bisa_dibaca
+=== RUN   TestU02KeyAndSessionPersistence/kunci_tidak_dibangkitkan_ulang
+=== RUN   TestU02KeyAndSessionPersistence/saldo_tetap
+    persistence_test.go:150: saldo setelah restart: dekripsi 54234.5000012982, acuan 54234.50, galat absolut 1.3e-06
+=== RUN   TestU02KeyAndSessionPersistence/riwayat_tetap
+    persistence_test.go:169: tagihan setelah restart: dekripsi 21999.9999987009, acuan 22000.00, galat absolut 1.3e-06
+=== RUN   TestU02KeyAndSessionPersistence/sesi_berlanjut
+    persistence_test.go:175: saldo setelah topup pascarestart: dekripsi 54334.5000012977, acuan 54334.50, galat absolut 1.3e-06
+--- PASS: TestU02KeyAndSessionPersistence (3.05s)
+    --- PASS: TestU02KeyAndSessionPersistence/tanpa_kunci_saldo_tidak_bisa_dibaca (0.00s)
+    --- PASS: TestU02KeyAndSessionPersistence/kunci_tidak_dibangkitkan_ulang (0.04s)
+    --- PASS: TestU02KeyAndSessionPersistence/saldo_tetap (0.04s)
+    --- PASS: TestU02KeyAndSessionPersistence/riwayat_tetap (0.07s)
+    --- PASS: TestU02KeyAndSessionPersistence/sesi_berlanjut (0.06s)
+=== RUN   TestU03UserIsolation
+=== RUN   TestU03UserIsolation/saldo_masing-masing_benar
+    persistence_test.go:197: saldo A: dekripsi 6249.9999801890, acuan 6250.00, galat absolut 1.98e-05
+    persistence_test.go:198: saldo B: dekripsi 82500.0000265017, acuan 82500.00, galat absolut 2.65e-05
+=== RUN   TestU03UserIsolation/riwayat_terpisah
+=== RUN   TestU03UserIsolation/transaksi_B_tidak_menyentuh_A
+=== RUN   TestU03UserIsolation/kunci_B_tidak_memulihkan_nilai_A
+    persistence_test.go:233: saldo A didekripsi dengan kunci B: -4.32296e+16 (acuan 6250.00)
+    persistence_test.go:233: tagihan A didekripsi dengan kunci B: -2.98479e+16 (acuan 33750.00)
+=== RUN   TestU03UserIsolation/kunci_B_tidak_memulihkan_metadata_A
+    persistence_test.go:246: metadata A didekripsi dengan kunci B: [2.01442e+40 -3.23829e+40 -6.25487e+40] (acuan [1 3 1])
+--- PASS: TestU03UserIsolation (0.44s)
+    --- PASS: TestU03UserIsolation/saldo_masing-masing_benar (0.02s)
+    --- PASS: TestU03UserIsolation/riwayat_terpisah (0.03s)
+    --- PASS: TestU03UserIsolation/transaksi_B_tidak_menyentuh_A (0.04s)
+    --- PASS: TestU03UserIsolation/kunci_B_tidak_memulihkan_nilai_A (0.01s)
+    --- PASS: TestU03UserIsolation/kunci_B_tidak_memulihkan_metadata_A (0.02s)
+=== RUN   TestU01ActivateAndInitialBalance
+    scenarios_test.go:28: saldo awal: dekripsi 0.0000000003, acuan 0.00, galat absolut 2.89e-10
+    scenarios_test.go:29: ukuran ciphertext saldo: 524654 byte biner, 699540 byte Base64
+=== RUN   TestU01ActivateAndInitialBalance/aktivasi_ulang_ditolak
+--- PASS: TestU01ActivateAndInitialBalance (0.17s)
+    --- PASS: TestU01ActivateAndInitialBalance/aktivasi_ulang_ditolak (0.04s)
+=== RUN   TestU04RepeatedTopup
+    scenarios_test.go:47: saldo setelah topup ke-1: dekripsi 50000.0000000001, acuan 50000.00, galat absolut 5.82e-11
+    scenarios_test.go:47: saldo setelah topup ke-2: dekripsi 62345.6700000003, acuan 62345.67, galat absolut 3.49e-10
+    scenarios_test.go:47: saldo setelah topup ke-3: dekripsi 62346.1700000004, acuan 62346.17, galat absolut 4e-10
+    scenarios_test.go:47: saldo setelah topup ke-4: dekripsi 162346.1700000003, acuan 162346.17, galat absolut 3.49e-10
+    scenarios_test.go:47: saldo setelah topup ke-5: dekripsi 162346.1799999998, acuan 162346.18, galat absolut 1.46e-10
+    scenarios_test.go:47: saldo setelah topup ke-6: dekripsi 169846.4299999997, acuan 169846.43, galat absolut 2.91e-10
+--- PASS: TestU04RepeatedTopup (0.39s)
+=== RUN   TestU08InvalidPayload
+=== RUN   TestU08InvalidPayload/topup:_bukan_JSON
+=== RUN   TestU08InvalidPayload/topup:_user_id_bertipe_angka
+=== RUN   TestU08InvalidPayload/topup:_Base64_tidak_valid
+=== RUN   TestU08InvalidPayload/topup:_biner_gagal_dimuat
+=== RUN   TestU08InvalidPayload/topup:_nominal_kosong
+=== RUN   TestU08InvalidPayload/transact:_bukan_JSON
+=== RUN   TestU08InvalidPayload/transact:_product_id_bertipe_string
+=== RUN   TestU08InvalidPayload/transact:_produk_tidak_ada
+=== RUN   TestU08InvalidPayload/transact:_diskon_tidak_ada
+=== RUN   TestU08InvalidPayload/transact:_kuantitas_gagal_dimuat
+=== RUN   TestU08InvalidPayload/activate:_bukan_JSON
+=== RUN   TestU08InvalidPayload/activate:_parameter_tidak_valid
+=== RUN   TestU08InvalidPayload/activate:_ID_tidak_valid
+=== RUN   TestU08InvalidPayload/ciphertext_dari_profil_lain
+--- PASS: TestU08InvalidPayload (0.35s)
+    --- PASS: TestU08InvalidPayload/topup:_bukan_JSON (0.00s)
+    --- PASS: TestU08InvalidPayload/topup:_user_id_bertipe_angka (0.00s)
+    --- PASS: TestU08InvalidPayload/topup:_Base64_tidak_valid (0.00s)
+    --- PASS: TestU08InvalidPayload/topup:_biner_gagal_dimuat (0.01s)
+    --- PASS: TestU08InvalidPayload/topup:_nominal_kosong (0.01s)
+    --- PASS: TestU08InvalidPayload/transact:_bukan_JSON (0.00s)
+    --- PASS: TestU08InvalidPayload/transact:_product_id_bertipe_string (0.00s)
+    --- PASS: TestU08InvalidPayload/transact:_produk_tidak_ada (0.01s)
+    --- PASS: TestU08InvalidPayload/transact:_diskon_tidak_ada (0.01s)
+    --- PASS: TestU08InvalidPayload/transact:_kuantitas_gagal_dimuat (0.01s)
+    --- PASS: TestU08InvalidPayload/activate:_bukan_JSON (0.00s)
+    --- PASS: TestU08InvalidPayload/activate:_parameter_tidak_valid (0.02s)
+    --- PASS: TestU08InvalidPayload/activate:_ID_tidak_valid (0.04s)
+    --- PASS: TestU08InvalidPayload/ciphertext_dari_profil_lain (0.04s)
+=== RUN   TestU08TamperedCiphertext
+    scenarios_test.go:131: server menerima ciphertext yang diubah; saldo terdekripsi -16738348626082278120574082694641791008768.000000, acuan 1000, galat -1.67e+40
+--- PASS: TestU08TamperedCiphertext (0.11s)
+=== RUN   TestU10InactiveAccount
+=== RUN   TestU10InactiveAccount/CheckBalance
+=== RUN   TestU10InactiveAccount/Topup
+=== RUN   TestU10InactiveAccount/Transact
+=== RUN   TestU10InactiveAccount/GetTransact
+=== RUN   TestU10InactiveAccount/CheckBalance_dengan_ID_tidak_valid
+--- PASS: TestU10InactiveAccount (0.04s)
+    --- PASS: TestU10InactiveAccount/CheckBalance (0.00s)
+    --- PASS: TestU10InactiveAccount/Topup (0.01s)
+    --- PASS: TestU10InactiveAccount/Transact (0.02s)
+    --- PASS: TestU10InactiveAccount/GetTransact (0.00s)
+    --- PASS: TestU10InactiveAccount/CheckBalance_dengan_ID_tidak_valid (0.00s)
+=== RUN   TestU05TransactAndHistory
+    transact_test.go:46: tagihan tanpa diskon: dekripsi 24999.9999820027, acuan 25000.00, galat absolut 1.8e-05
+    transact_test.go:47: saldo setelah tanpa diskon: dekripsi 175000.0000179989, acuan 175000.00, galat absolut 1.8e-05
+    transact_test.go:46: tagihan diskon persentase: dekripsi 21599.9999971326, acuan 21600.00, galat absolut 2.87e-06
+    transact_test.go:47: saldo setelah diskon persentase: dekripsi 153400.0000208664, acuan 153400.00, galat absolut 2.09e-05
+    transact_test.go:46: tagihan potongan tetap: dekripsi 14500.0000020981, acuan 14500.00, galat absolut 2.1e-06
+    transact_test.go:47: saldo setelah potongan tetap: dekripsi 138900.0000187682, acuan 138900.00, galat absolut 1.88e-05
+    transact_test.go:46: tagihan kombinasi: dekripsi 44499.9999169195, acuan 44500.00, galat absolut 8.31e-05
+    transact_test.go:47: saldo setelah kombinasi: dekripsi 94400.0001018487, acuan 94400.00, galat absolut 0.000102
+    transact_test.go:46: tagihan kombinasi, kuantitas besar: dekripsi 71499.9999571287, acuan 71500.00, galat absolut 4.29e-05
+    transact_test.go:47: saldo setelah kombinasi, kuantitas besar: dekripsi 22900.0001447201, acuan 22900.00, galat absolut 0.000145
+    transact_test.go:50: saldo akhir lewat CheckBalance: dekripsi 22900.0001447201, acuan 22900.00, galat absolut 0.000145
+    transact_test.go:68: riwayat[0] kombinasi, kuantitas besar kuantitas: dekripsi 10.0000000012, acuan 10.00, galat absolut 1.21e-09
+    transact_test.go:69: riwayat[0] kombinasi, kuantitas besar tagihan: dekripsi 71499.9999571287, acuan 71500.00, galat absolut 4.29e-05
+    transact_test.go:70: riwayat[0] kombinasi, kuantitas besar: metadata terdekripsi [2.000000 10.000000 3.000000]
+    transact_test.go:68: riwayat[1] kombinasi kuantitas: dekripsi 3.9999999995, acuan 4.00, galat absolut 5.01e-10
+    transact_test.go:69: riwayat[1] kombinasi tagihan: dekripsi 44499.9999169195, acuan 44500.00, galat absolut 8.31e-05
+    transact_test.go:70: riwayat[1] kombinasi: metadata terdekripsi [1.000000 4.000000 3.000000]
+    transact_test.go:68: riwayat[2] potongan tetap kuantitas: dekripsi 0.9999999992, acuan 1.00, galat absolut 8.37e-10
+    transact_test.go:69: riwayat[2] potongan tetap tagihan: dekripsi 14500.0000020981, acuan 14500.00, galat absolut 2.1e-06
+    transact_test.go:70: riwayat[2] potongan tetap: metadata terdekripsi [3.000000 1.000000 2.000000]
+    transact_test.go:68: riwayat[3] diskon persentase kuantitas: dekripsi 2.9999999993, acuan 3.00, galat absolut 7.32e-10
+    transact_test.go:69: riwayat[3] diskon persentase tagihan: dekripsi 21599.9999971326, acuan 21600.00, galat absolut 2.87e-06
+    transact_test.go:70: riwayat[3] diskon persentase: metadata terdekripsi [2.000000 3.000000 1.000000]
+    transact_test.go:68: riwayat[4] tanpa diskon kuantitas: dekripsi 1.9999999997, acuan 2.00, galat absolut 2.66e-10
+    transact_test.go:69: riwayat[4] tanpa diskon tagihan: dekripsi 24999.9999820027, acuan 25000.00, galat absolut 1.8e-05
+    transact_test.go:70: riwayat[4] tanpa diskon: metadata terdekripsi [1.000000 2.000000 0.000000]
+--- PASS: TestU05TransactAndHistory (0.74s)
+=== RUN   TestU06InsufficientBalance
+    transact_test.go:112: tagihan: dekripsi 29999.9999947154, acuan 30000.00, galat absolut 5.28e-06
+    transact_test.go:116: saldo setelah transaksi: dekripsi -19999.9999947144, acuan -20000.00, galat absolut 5.29e-06
+    transact_test.go:120: saldo negatif lewat CheckBalance: dekripsi -19999.9999947144, acuan -20000.00, galat absolut 5.29e-06
+=== RUN   TestU06InsufficientBalance/topup_menutup_kekurangan
+    transact_test.go:128: saldo setelah topup: dekripsi 5000.0000052841, acuan 5000.00, galat absolut 5.28e-06
+--- PASS: TestU06InsufficientBalance (0.28s)
+    --- PASS: TestU06InsufficientBalance/topup_menutup_kekurangan (0.03s)
+PASS
+ok  	nkashop/tests/e2e	8.144s
