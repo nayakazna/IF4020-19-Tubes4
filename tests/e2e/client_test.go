@@ -31,15 +31,18 @@ type user struct {
 
 var userSeq atomic.Int64
 
-// The ID embeds the time so a reused NKASHOP_SERVER never sees it twice.
 func newUser(t *testing.T, prefix string) *user {
 	t.Helper()
 	params, err := he.LoadProfile(filepath.Join(repoRoot, "configs", "profiles.json"), profile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	id := fmt.Sprintf("%s-%d-%d", prefix, time.Now().UnixMilli()%1e8, userSeq.Add(1))
-	return &user{t: t, id: id, keys: he.Generate(params)}
+	return &user{t: t, id: uniqueID(prefix), keys: he.Generate(params)}
+}
+
+// The time in the ID keeps a reused NKASHOP_SERVER from seeing it twice.
+func uniqueID(prefix string) string {
+	return fmt.Sprintf("%s-%d-%d", prefix, time.Now().UnixMilli()%1e8, userSeq.Add(1))
 }
 
 func (u *user) encryptMoney(rupiah float64) []byte {
@@ -109,6 +112,13 @@ func (u *user) transactRequest(productID, discountID int, quantity float64) prot
 		u.t.Fatal(err)
 	}
 	return proto.Transact{UserID: u.id, ProductID: productID, DiscountID: discountID, Quantity: q, Metadata: meta}
+}
+
+func (u *user) transact(productID, discountID int, quantity float64) proto.TransactResult {
+	u.t.Helper()
+	var out proto.TransactResult
+	mustOK(u.t, postJSON(u.t, "/transact", u.transactRequest(productID, discountID, quantity)), &out)
+	return out
 }
 
 func (u *user) transactions() []proto.Transaction {
