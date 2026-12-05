@@ -118,7 +118,7 @@ func (s *server) topup(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, badRequest("nominal: " + err.Error())
 		}
-		balance, err := he.ParseCiphertext(a.params, a.Balance)
+		balance, err := he.ParseBalance(a.params, a.Balance)
 		if err != nil {
 			return nil, err
 		}
@@ -154,13 +154,18 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, badRequest("kuantitas: " + err.Error())
 		}
-		balance, err := he.ParseCiphertext(a.params, a.Balance)
+		balance, err := he.ParseBalance(a.params, a.Balance)
+		if err != nil {
+			return nil, err
+		}
+		pk, rlk, err := s.store.keys(a)
 		if err != nil {
 			return nil, err
 		}
 		// The server cannot compare encrypted numbers, so it never checks
 		// whether the balance covers the bill. The client warns after decrypting.
-		total, err := he.Bill(a.params, quantity, product.Price, discount.KeepPercent(), discount.FixedCut)
+		total, err := he.Bill(a.params, pk, rlk, quantity,
+			[]float64{float64(product.Price)}, []float64{discount.Keep()}, []float64{float64(discount.FixedCut)})
 		if err != nil {
 			return nil, err
 		}

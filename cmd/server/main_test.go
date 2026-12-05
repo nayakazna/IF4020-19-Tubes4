@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -126,4 +127,61 @@ func TestActivateRejectsBadKeys(t *testing.T) {
 			s.call("GET", "/balance/bob", nil, http.StatusNotFound, nil)
 		})
 	}
+}
+
+func (s *shop) money(raw []byte) float64 {
+	s.t.Helper()
+	v, err := s.keys.Decrypt(raw)
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	return v
+}
+
+func (s *shop) near(what string, raw []byte, want float64) {
+	s.t.Helper()
+	if got := s.money(raw); math.Abs(got-want) > 0.01 {
+		s.t.Errorf("%s = %.8f, want %v", what, got, want)
+	}
+}
+
+func (s *shop) activate(id string) {
+	s.t.Helper()
+	s.call("POST", "/activate", s.activation(id), http.StatusOK, nil)
+}
+
+func (s *shop) topup(id string, amount float64) proto.Balance {
+	s.t.Helper()
+	var out proto.Balance
+	s.call("POST", "/topup", proto.Topup{UserID: id, Amount: s.encrypt(amount)}, http.StatusOK, &out)
+	return out
+}
+
+func (s *shop) purchase(id string, product, discount int, quantity float64) proto.Transact {
+	s.t.Helper()
+	return proto.Transact{
+		UserID: id, ProductID: product, DiscountID: discount,
+		Quantity: s.encrypt(quantity),
+		Metadata: s.encrypt(float64(product), quantity, float64(discount)),
+	}
+}
+
+func TestTransactUpdatesEncryptedBalance(t *testing.T) {
+	s := newShop(t)
+	s.activate("alice")
+	s.topup("alice", 100000)
+
+	var out proto.TransactResult
+	s.call("POST", "/transact", s.purchase("alice", 1, 3, 2), http.StatusOK, &out)
+	s.near("tagihan", out.Total, 22000)
+	s.near("saldo", out.Balance, 78000)
+
+	// The balance now sits two levels down; fresh amounts must still add to it.
+	s.near("saldo setelah topup", s.topup("alice", 500.5).Balance, 78500.5)
+	s.call("POST", "/transact", s.purchase("alice", 2, 0, 1), http.StatusOK, &out)
+	s.near("saldo setelah beli lagi", out.Balance, 70500.5)
+
+	var stored proto.Balance
+	s.call("GET", "/balance/alice", nil, http.StatusOK, &stored)
+	s.near("saldo tersimpan", stored.Balance, 70500.5)
 }

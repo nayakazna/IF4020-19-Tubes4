@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/tuneinsight/lattigo/v6/core/rlwe"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
 
 	"nkashop/internal/he"
@@ -62,6 +63,27 @@ func (s *store) create(a *account, publicKey, relinKey []byte) error {
 		return err
 	}
 	return s.save(a)
+}
+
+// keys loads the public and relinearization keys of an account. They never
+// change after create.
+func (s *store) keys(a *account) (*rlwe.PublicKey, *rlwe.RelinearizationKey, error) {
+	raw, err := os.ReadFile(s.path(a.UserID, ".pk"))
+	if err != nil {
+		return nil, nil, err
+	}
+	pk, err := he.ParsePublicKey(a.params, raw)
+	if err != nil {
+		return nil, nil, err
+	}
+	if raw, err = os.ReadFile(s.path(a.UserID, ".rlk")); err != nil {
+		return nil, nil, err
+	}
+	rlk, err := he.ParseRelinKey(a.params, raw)
+	if err != nil {
+		return nil, nil, err
+	}
+	return pk, rlk, nil
 }
 
 func (s *store) view(id string, fn func(*account) any) (any, error) {

@@ -1,9 +1,6 @@
 // Package he wraps the Lattigo CKKS calls the shop needs: key generation,
-// single-value encryption, ciphertext checks and the encrypted bill.
-//
-// Money is encrypted in sen (1/100 rupiah). The bill then only multiplies by
-// integers, which in Lattigo costs no level and leaves the scale unchanged, so
-// a balance can absorb any number of purchases without rescaling.
+// encryption, validation of untrusted keys and ciphertexts, and the encrypted
+// bill. Money is encrypted in rupiah.
 package he
 
 import (
@@ -11,12 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 
 	"github.com/tuneinsight/lattigo/v6/core/rlwe"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
 )
-
-const SenPerRupiah = 100
 
 // LoadProfile reads one named parameter set from configs/profiles.json.
 func LoadProfile(path, name string) (ckks.Parameters, error) {
@@ -43,10 +39,19 @@ func ParseParams(raw []byte) (ckks.Parameters, error) {
 	return params, nil
 }
 
-// ParseCiphertext decodes a ciphertext and rejects any that the shop did not
-// produce: wrong ring, wrong degree, or a level or scale other than the
-// fresh-encryption ones every stored value keeps.
+// ParseCiphertext decodes a ciphertext sent by a client and rejects any that
+// is not a fresh encryption: wrong ring, degree, level or scale.
 func ParseCiphertext(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, error) {
+	return parse(params, raw, params.MaxLevel())
+}
+
+// ParseBalance decodes a balance or bill the server stored: either still
+// fresh, or at the level a bill ends on.
+func ParseBalance(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, error) {
+	return parse(params, raw, params.MaxLevel(), params.MaxLevel()-BillDepth)
+}
+
+func parse(params ckks.Parameters, raw []byte, levels ...int) (*rlwe.Ciphertext, error) {
 	ct := new(rlwe.Ciphertext)
 	if err := ct.UnmarshalBinary(raw); err != nil {
 		return nil, errors.New("ciphertext tidak valid")
@@ -56,39 +61,12 @@ func ParseCiphertext(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, erro
 		return nil, errors.New("ciphertext memakai ring yang berbeda")
 	case ct.Degree() != 1:
 		return nil, errors.New("ciphertext harus berderajat 1")
-	case ct.Level() != params.MaxLevel():
+	case !slices.Contains(levels, ct.Level()):
 		return nil, errors.New("level ciphertext tidak sesuai parameter")
 	case ct.Scale.Cmp(params.DefaultScale()) != 0:
 		return nil, errors.New("skala ciphertext tidak sesuai parameter")
 	}
 	return ct, nil
-}
-
-// Bill returns quantity × price × keepPercent − cut × 100, which is the
-// spec's t = p × q × (1 − d) − k in sen.
-func Bill(params ckks.Parameters, quantity *rlwe.Ciphertext, price, keepPercent, cut int64) (*rlwe.Ciphertext, error) {
-	// No relinearization key: every operation here has a plaintext integer
-	// operand, never a second ciphertext.
-	eval := ckks.NewEvaluator(params, nil)
-	total, err := eval.MulNew(quantity, price)
-	if err != nil {
-		return nil, err
-	}
-	if err := eval.Mul(total, keepPercent, total); err != nil {
-		return nil, err
-	}
-	if err := eval.Sub(total, cut*SenPerRupiah, total); err != nil {
-		return nil, err
-	}
-	return total, nil
-}
-
-func Add(params ckks.Parameters, a, b *rlwe.Ciphertext) (*rlwe.Ciphertext, error) {
-	return ckks.NewEvaluator(params, nil).AddNew(a, b)
-}
-
-func Sub(params ckks.Parameters, a, b *rlwe.Ciphertext) (*rlwe.Ciphertext, error) {
-	return ckks.NewEvaluator(params, nil).SubNew(a, b)
 }
 
 // Keys is one account's key material. Secret is nil when the device holds
@@ -113,11 +91,7 @@ func (k *Keys) Encrypt(v float64) ([]byte, error) {
 
 // EncryptVector encodes values into the first slots, in order.
 func (k *Keys) EncryptVector(values []float64) ([]byte, error) {
-	pt := ckks.NewPlaintext(k.Params, k.Params.MaxLevel())
-	if err := ckks.NewEncoder(k.Params).Encode(values, pt); err != nil {
-		return nil, err
-	}
-	ct, err := rlwe.NewEncryptor(k.Params, k.Public).EncryptNew(pt)
+	ct, err := encryptAt(k.Params, k.Public, values, k.Params.MaxLevel(), k.Params.DefaultScale())
 	if err != nil {
 		return nil, err
 	}
