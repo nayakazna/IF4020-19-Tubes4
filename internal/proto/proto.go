@@ -57,3 +57,26 @@ type Transaction struct {
 type Problem struct {
 	Message string `json:"message"`
 }
+
+// BillLine is one item of a batch: which catalog product and discount fill the
+// slot with the same index.
+type BillLine struct {
+	ProductID  int `json:"product_id"`
+	DiscountID int `json:"discount_id"`
+}
+
+// Batch asks for several bills at once. Quantities is a single ciphertext
+// whose slot i holds the quantity of Items[i].
+type Batch struct {
+	UserID     string     `json:"user_id"`
+	Items      []BillLine `json:"items"`
+	Quantities []byte     `json:"quantities"`
+}
+
+// BatchResult carries one ciphertext whose slot i is the bill of item i, for
+// i below Count. The remaining slots decrypt to about zero.
+type BatchResult struct {
+	UserID string `json:"user_id"`
+	Count  int    `json:"count"`
+	Totals []byte `json:"totals"`
+}

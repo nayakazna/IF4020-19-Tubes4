@@ -51,6 +51,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /topup", s.topup)
 	mux.HandleFunc("POST /transact", s.transact)
 	mux.HandleFunc("GET /transactions/{id}", s.transactions)
+	mux.HandleFunc("POST /transact/batch", s.batch)
 	return mux
 }
 
@@ -139,14 +140,9 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req) {
 		return
 	}
-	product, ok := s.catalog.Product(req.ProductID)
-	if !ok {
-		fail(w, http.StatusBadRequest, fmt.Sprintf("produk %d tidak ada di katalog", req.ProductID))
-		return
-	}
-	discount, ok := s.catalog.Discount(req.DiscountID)
-	if !ok {
-		fail(w, http.StatusBadRequest, fmt.Sprintf("diskon %d tidak ada di katalog", req.DiscountID))
+	product, discount, err := s.lookup(req.ProductID, req.DiscountID)
+	if err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	out, err := s.store.update(req.UserID, func(a *account) (any, error) {
@@ -191,6 +187,19 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 		return proto.TransactResult{TransactionID: id, Total: totalRaw, Balance: a.Balance}, nil
 	})
 	s.respond(w, req.UserID, out, err)
+}
+
+// lookup finds the catalog entries a purchase names.
+func (s *server) lookup(productID, discountID int) (catalog.Product, catalog.Discount, error) {
+	product, ok := s.catalog.Product(productID)
+	if !ok {
+		return product, catalog.Discount{}, fmt.Errorf("produk %d tidak ada di katalog", productID)
+	}
+	discount, ok := s.catalog.Discount(discountID)
+	if !ok {
+		return product, discount, fmt.Errorf("diskon %d tidak ada di katalog", discountID)
+	}
+	return product, discount, nil
 }
 
 func (s *server) transactions(w http.ResponseWriter, r *http.Request) {

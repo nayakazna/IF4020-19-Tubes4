@@ -1,0 +1,62 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+
+	"nkashop/internal/he"
+	"nkashop/internal/proto"
+)
+
+// batch computes several bills in the slots of one ciphertext. It only reads
+// the account: balance and history stay as they are.
+func (s *server) batch(w http.ResponseWriter, r *http.Request) {
+	var req proto.Batch
+	if !decode(w, r, &req) {
+		return
+	}
+	prices := make([]float64, len(req.Items))
+	keeps := make([]float64, len(req.Items))
+	cuts := make([]float64, len(req.Items))
+	for i, item := range req.Items {
+		product, discount, err := s.lookup(item.ProductID, item.DiscountID)
+		if err != nil {
+			fail(w, http.StatusBadRequest, fmt.Sprintf("item %d: %v", i, err))
+			return
+		}
+		prices[i], keeps[i], cuts[i] = float64(product.Price), discount.Keep(), float64(discount.FixedCut)
+	}
+
+	// The evaluation runs outside the store lock: nothing is written, and the
+	// account's parameters and keys never change.
+	found, err := s.store.view(req.UserID, func(a *account) any { return a })
+	if err != nil {
+		s.respond(w, req.UserID, nil, err)
+		return
+	}
+	out, err := s.bills(found.(*account), req.Quantities, prices, keeps, cuts)
+	s.respond(w, req.UserID, out, err)
+}
+
+func (s *server) bills(a *account, quantities []byte, prices, keeps, cuts []float64) (any, error) {
+	if n := len(prices); n == 0 || n > a.params.MaxSlots() {
+		return nil, badRequest(fmt.Sprintf("jumlah item harus 1 sampai %d", a.params.MaxSlots()))
+	}
+	quantity, err := he.ParseCiphertext(a.params, quantities)
+	if err != nil {
+		return nil, badRequest("kuantitas: " + err.Error())
+	}
+	pk, rlk, err := s.store.keys(a)
+	if err != nil {
+		return nil, err
+	}
+	totals, err := he.Bill(a.params, pk, rlk, quantity, prices, keeps, cuts)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := totals.MarshalBinary()
+	if err != nil {
+		return nil, err
+	}
+	return proto.BatchResult{UserID: a.UserID, Count: len(prices), Totals: raw}, nil
+}
