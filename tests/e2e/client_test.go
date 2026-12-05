@@ -19,9 +19,8 @@ import (
 // amount and its plaintext reference. The report cites this one number.
 const Tolerance = 0.01
 
-// The server encrypts money in sen until he.Bill multiplies ciphertexts;
-// after that this returns 1.
-func moneyScale() float64 { return he.SenPerRupiah }
+// Money is encrypted in whole rupiah since he.Bill multiplies ciphertexts.
+func moneyScale() float64 { return 1 }
 
 type user struct {
 	t    *testing.T
