@@ -1,0 +1,40 @@
+\chapter{Pendahuluan}
+\label{ch:pendahuluan}
+
+\section{Latar Belakang}
+\label{sec:latar-belakang}
+Toko daring menyimpan dan mengolah data keuangan pengguna, seperti saldo dompet digital, nominal pengisian saldo, jumlah barang yang dibeli, dan total tagihan. Data tersebut umumnya berada di server milik penyedia layanan atau penyedia komputasi awan. Pengguna harus percaya bahwa pihak pengelola server, termasuk administrator, penyedia infrastruktur, maupun penyerang yang berhasil masuk, tidak membaca atau membocorkan data tersebut.
+
+Enkripsi konvensional hanya melindungi sebagian siklus hidup data. TLS melindungi data selama berpindah di jaringan, dan enkripsi basis data melindungi data saat disimpan. Namun, ketika server perlu menghitung tagihan atau memperbarui saldo, data harus didekripsi terlebih dahulu ke memori server. Pada saat itulah nilai sensitif terbuka bagi pihak yang mengendalikan server. Dengan kata lain, kerahasiaan tetap bergantung pada kepercayaan terhadap server.
+
+Enkripsi homomorfik menawarkan pendekatan lain: server melakukan komputasi langsung pada \textit{ciphertext} tanpa pernah melihat \textit{plaintext}-nya. Hasil komputasi tetap terenkripsi dan hanya dapat dibaca oleh pemilik kunci rahasia. Di antara skema enkripsi homomorfik penuh, skema Cheon--Kim--Kim--Song (CKKS) \cite{cheon2017ckks} dirancang untuk aritmetika bilangan riil secara aproksimasi. Sifat ini sesuai dengan perhitungan uang yang melibatkan pecahan, misalnya diskon persentase. Studi sebelumnya juga telah menunjukkan kelayakan CKKS untuk kasus toko daring di lingkungan komputasi awan \cite{sidqi-ckks}.
+
+Laporan ini membahas perancangan, implementasi, dan pengujian aplikasi toko daring sederhana yang memakai CKKS untuk menjaga kerahasiaan saldo dan transaksi. Server pada sistem ini diasumsikan \textit{honest-but-curious}: menjalankan prosedur perhitungan dengan benar, tetapi dapat mencoba mempelajari data pengguna dari apa yang diterimanya.
+
+\section{Tujuan}
+\label{sec:tujuan}
+Tujuan pengerjaan tugas ini adalah sebagai berikut.
+\begin{enumerate}
+  \item Membangun aplikasi toko daring dengan lima layanan, yaitu \texttt{Activate}, \texttt{CheckBalance}, \texttt{Topup}, \texttt{Transact}, dan \texttt{GetTransact}, yang memproses saldo dan tagihan dalam bentuk \textit{ciphertext} CKKS melalui HTTP REST API.
+  \item Memastikan pembangkitan kunci, enkripsi, dan dekripsi berlangsung di perangkat pengguna, sehingga kunci rahasia tidak pernah dikirim ke server dan server tidak pernah mendekripsi nilai sensitif.
+  \item Menghitung tagihan $t = (p \times q \times (1-d)) - k$ di server dengan dua perkalian \textit{ciphertext} dengan \textit{ciphertext} tanpa \textit{bootstrapping}, lalu memperbarui saldo secara homomorfik.
+  \item Menyediakan GUI web yang menampilkan pratinjau \textit{ciphertext} berdampingan dengan hasil dekripsi, serta mekanisme ekspor dan impor kunci agar akun dapat dipakai kembali.
+  \item Mengukur ketelitian, performa, dan ukuran data pada dua profil parameter CKKS, lalu menganalisis batas keamanan sistem, termasuk informasi yang tetap terlihat oleh server dan keterbatasan integritas.
+\end{enumerate}
+
+\section{Gambaran Penggunaan CKKS}
+\label{sec:gambaran-ckks}
+Sistem terdiri atas klien di perangkat pengguna dan server toko yang berjalan sebagai dua proses terpisah. Klien membangkitkan kunci rahasia $\sk$, kunci publik $\pk$, dan \textit{relinearization key} $\rk$. Kunci rahasia hanya disimpan secara lokal. Saat aktivasi akun, klien mengirim parameter CKKS, $\pk$, $\rk$, dan enkripsi saldo awal nol ke server.
+
+Nilai yang dirahasiakan adalah saldo, nominal \textit{top up}, kuantitas pembelian, total tagihan, serta \textit{metadata} transaksi. Semua nilai tersebut dienkripsi di klien sebelum dikirim, lalu disimpan di server tetap dalam bentuk \textit{ciphertext}. Server menjalankan operasi berikut tanpa kunci rahasia:
+\begin{itemize}
+  \item \textbf{\texttt{Topup}}: menjumlahkan \textit{ciphertext} nominal ke \textit{ciphertext} saldo;
+  \item \textbf{\texttt{Transact}}: mengenkripsi harga $p$, faktor $(1-d)$, dan potongan $k$ dengan $\pk$ pengguna, mengalikannya dengan \textit{ciphertext} kuantitas untuk memperoleh \textit{ciphertext} tagihan, lalu mengurangkan tagihan dari saldo;
+  \item \textbf{\texttt{CheckBalance}} dan \textbf{\texttt{GetTransact}}: mengembalikan \textit{ciphertext} yang tersimpan untuk didekripsi di klien.
+\end{itemize}
+
+Data yang diperlukan server untuk menentukan akun dan aturan harga tetap dikirim terbuka, yaitu ID pengguna, ID produk, dan kode diskon. Server juga mengetahui katalog harga, jumlah transaksi, waktu akses, dan ukuran pesan. CKKS hanya menjamin kerahasiaan nilai yang dienkripsi. CKKS tidak menjamin bahwa server menghitung dengan benar atau tidak mengganti \textit{ciphertext}. Batas-batas ini dibahas pada \cref{sec:analisis}.
+
+\section{Sistematika Laporan}
+\label{sec:sistematika}
+\Cref{ch:teori} membahas dasar teori CKKS secara ringkas. \Cref{ch:perancangan} memaparkan arsitektur, batas kepercayaan, kontrak API, penyimpanan, dan siklus kunci. \Cref{ch:implementasi} menjelaskan pemilihan pustaka, profil parameter, dan pemetaan operasi ke API pustaka. \Cref{ch:pengujian} memuat hasil pengujian U01--U10, performa, galat, dan analisis keamanan. \Cref{ch:kesimpulan} berisi kesimpulan dan saran pengembangan.

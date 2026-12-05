@@ -1,0 +1,158 @@
+% Spesifikasi: penjelasan wajib diperjelas dengan diagram, bagan, tabel, atau penggambaran lain.
+\chapter{Perancangan Sistem}
+\label{ch:perancangan}
+
+\section{Arsitektur Sistem}
+\label{sec:arsitektur}
+Sistem terdiri atas tiga komponen: GUI web di peramban, layanan lokal klien yang memegang kunci, dan server toko. Klien dan server berjalan sebagai dua proses terpisah yang berkomunikasi melalui HTTP REST API (\cref{fig:arsitektur}).
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[node distance=1.2cm and 1.6cm]
+    \node[box] (gui) {GUI web\\(Svelte)};
+    \node[box,below=of gui] (local) {Layanan lokal klien\\\texttt{cmd/client}};
+    \node[box,below=0.6cm of local,fill=yellow!15] (keys) {$\sk$, $\pk$, $\rk$,\\parameter};
+    \node[box,right=3.2cm of local] (server) {Server toko\\\texttt{cmd/server}};
+    \node[box,below=0.6cm of server,fill=blue!8] (db) {Penyimpanan\\persisten};
+    \draw[arr] (gui) -- node[right,font=\scriptsize]{nilai \textit{plaintext}} (local);
+    \draw[arr] (local) -- node[above,font=\scriptsize]{JSON + Base64} node[below,font=\scriptsize]{\textit{ciphertext}} (server);
+    \draw[arr] (keys) -- (local);
+    \draw[arr] (server) -- (db);
+    \begin{scope}[on background layer]
+      \node[zone,fill=green!5,fit=(gui)(local)(keys),label={[font=\small\bfseries]above:Perangkat pengguna (tepercaya)}] {};
+      \node[zone,fill=red!5,fit=(server)(db),label={[font=\small\bfseries]above:Server (\textit{honest-but-curious})}] {};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Arsitektur klien dan server serta batas kepercayaan}
+  \label{fig:arsitektur}
+\end{figure}
+
+\isi{Penjelasan tanggung jawab tiap komponen. Ganti/lengkapi diagram bila arsitektur berubah.}
+
+\section{Model Ancaman dan Batas Kepercayaan}
+\label{sec:trust-boundary}
+\isi{Server diasumsikan \textit{honest-but-curious}: menjalankan prosedur dengan benar tetapi berusaha mempelajari data. Jelaskan apa yang dipercaya (perangkat klien) dan apa yang tidak (server, jaringan). CKKS hanya memberi kerahasiaan; autentikasi dan integritas di luar cakupan.}
+
+\section{Klasifikasi Data Terbuka dan Sensitif}
+\label{sec:klasifikasi-data}
+\begin{table}[H]
+  \centering
+  \caption{Klasifikasi data yang dipertukarkan dan disimpan}
+  \label{tab:klasifikasi-data}
+  \begin{tabularx}{\textwidth}{lllL}
+    \toprule
+    \textbf{Data} & \textbf{Bentuk} & \textbf{Diketahui server} & \textbf{Keterangan} \\
+    \midrule
+    Saldo & \textit{ciphertext} & Tidak & \isi{} \\
+    Nominal \textit{top up} & \textit{ciphertext} & Tidak & \isi{} \\
+    Kuantitas & \textit{ciphertext} & Tidak & \isi{} \\
+    Total tagihan & \textit{ciphertext} & Tidak & Dihitung server tanpa dekripsi \\
+    \textit{Metadata} transaksi & \textit{ciphertext} & Sebagian & ID produk dan kode diskon juga dikirim terbuka \\
+    ID pengguna & terbuka & Ya & Penentu akun \\
+    ID produk, kode diskon & terbuka & Ya & Penentu harga dan aturan diskon \\
+    Harga dasar, aturan diskon & terbuka & Ya & Bagian katalog server \\
+    Jumlah transaksi, waktu, ukuran pesan & terbuka & Ya & Tidak disembunyikan \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Kontrak REST API}
+\label{sec:kontrak-api}
+\begin{table}[H]
+  \centering
+  \caption{Layanan REST API toko daring}
+  \label{tab:api}
+  \small
+  \begin{tabularx}{\textwidth}{llLL}
+    \toprule
+    \textbf{Layanan} & \textbf{Metode dan Rute} & \textbf{Masukan} & \textbf{Keluaran} \\
+    \midrule
+    \texttt{Activate} & \texttt{POST} \isi{rute} & \texttt{user\_id}, parameter, $\pk$, $\rk$, $\Enc_{\pk}(0)$ & Status, \textit{ciphertext} saldo awal \\
+    \texttt{CheckBalance} & \texttt{GET} \isi{rute} & \texttt{user\_id} & \textit{Ciphertext} saldo \\
+    \texttt{Topup} & \texttt{POST} \isi{rute} & \texttt{user\_id}, $\Enc_{\pk}(\text{nominal})$ & \textit{Ciphertext} saldo baru \\
+    \texttt{Transact} & \texttt{POST} \isi{rute} & ID pengguna, produk, diskon; $\Enc_{\pk}(q)$, $\Enc_{\pk}(\text{metadata})$ & ID transaksi, \textit{ciphertext} tagihan dan saldo \\
+    \texttt{GetTransact} & \texttt{GET} \isi{rute} & \texttt{user\_id} & Daftar transaksi terenkripsi \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Kode status HTTP}
+  \label{tab:status-http}
+  \begin{tabularx}{\textwidth}{lL}
+    \toprule
+    \textbf{Kode} & \textbf{Kondisi} \\
+    \midrule
+    \texttt{200 OK} / \texttt{201 Created} & \isi{} \\
+    \texttt{400 Bad Request} & JSON, tipe data, Base64, atau objek biner tidak valid \\
+    \texttt{404 Not Found} & \isi{akun belum diaktifkan (sesuai pilihan)} \\
+    \texttt{409 Conflict} & \isi{jika dipakai, misalnya akun sudah aktif} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\isi{Jelaskan jaminan atomik: permintaan yang ditolak tidak mengubah saldo dan riwayat; pembaruan saldo dan penambahan riwayat disimpan bersamaan.}
+
+\section{Alur Layanan}
+\label{sec:alur}
+\isi{Diagram urutan (\textit{sequence diagram}) untuk \texttt{Activate}, \texttt{Topup}, dan \texttt{Transact}. Bisa dibuat dengan TikZ, PlantUML, atau Mermaid lalu disisipkan sebagai gambar.}
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=\textwidth]{alur-transact.pdf}
+%   \caption{Alur permintaan \texttt{Transact}}
+%   \label{fig:alur-transact}
+% \end{figure}
+
+\section{Evaluasi Tagihan}
+\label{sec:evaluasi-tagihan}
+Dengan $p$ harga satuan, $q$ kuantitas, $d \in [0,1]$ diskon persentase, dan $k$ potongan tetap, tagihan dihitung sebagai
+\begin{equation}
+  t = \bigl(p \times q \times (1-d)\bigr) - k.
+  \label{eq:tagihan}
+\end{equation}
+Server mengenkripsi $p$, $(1-d)$, dan $k$ dengan $\pk$ pengguna, lalu mengevaluasi \cref{alg:transact}.
+
+\begin{algoritma}[H]
+  \caption{Evaluasi \texttt{Transact} di server}
+  \label{alg:transact}
+\begin{pseudocode}
+Masukan: $c_q,\ c_{\mathrm{saldo}},\ pk,\ rk,\ p,\ d,\ k$
+Keluaran: $c_t,\ c_{\mathrm{saldo}}'$
+$c_p \gets \mathrm{Enc}_{pk}(p);\ c_{1-d} \gets \mathrm{Enc}_{pk}(1-d);\ c_k \gets \mathrm{Enc}_{pk}(k)$
+$c_1 \gets c_p \otimes c_q$                    // relinearize + rescale, level $L-1$
+$c_{1-d} \gets \mathrm{DropLevel}(c_{1-d})$    // TODO: sesuaikan dengan implementasi
+$c_2 \gets c_1 \otimes c_{1-d}$                // relinearize + rescale, level $L-2$
+$c_k \gets$ selaraskan level dan skala dengan $c_2$
+$c_t \gets c_2 \ominus c_k$
+$c_{\mathrm{saldo}} \gets$ selaraskan level dan skala dengan $c_t$
+$c_{\mathrm{saldo}}' \gets c_{\mathrm{saldo}} \ominus c_t$
+kembalikan $c_t,\ c_{\mathrm{saldo}}'$
+\end{pseudocode}
+\end{algoritma}
+
+\isi{Gambar/tabel level dan skala tiap tahap. Jelaskan mengapa \textit{top up} dan transaksi berulang tidak menambah kedalaman perkalian pada saldo.}
+
+\section{Penyimpanan Data}
+\label{sec:penyimpanan}
+\begin{table}[H]
+  \centering
+  \caption{Penyimpanan data pada komponen sistem}
+  \label{tab:penyimpanan}
+  \begin{tabularx}{\textwidth}{llL}
+    \toprule
+    \textbf{Lokasi} & \textbf{Data} & \textbf{Bentuk dan berkas} \\
+    \midrule
+    Klien & $\sk$ & \isi{nama berkas} \\
+    Klien & Parameter, $\pk$, $\rk$ & \isi{} \\
+    Klien & Pemetaan ID ke bilangan bulat & \isi{} \\
+    Server & Parameter, $\pk$, $\rk$ per akun & \isi{} \\
+    Server & \textit{Ciphertext} saldo dan riwayat & \isi{berkas JSON, penulisan atomik} \\
+    Server & Katalog, aturan diskon & \texttt{data/catalog.json} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Siklus Hidup Kunci}
+\label{sec:siklus-kunci}
+\isi{Diagram/bagan: pembangkitan di klien $\rightarrow$ penyimpanan lokal $\rightarrow$ pengiriman artefak publik saat \texttt{Activate} $\rightarrow$ pemakaian di server $\rightarrow$ ekspor/impor untuk memulihkan akun. Tegaskan $\sk$ tidak pernah keluar dari perangkat.}

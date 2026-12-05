@@ -1,0 +1,130 @@
+\chapter{Implementasi dan Simulasi}
+\label{ch:implementasi}
+
+\section{Lingkungan dan Pemilihan Pustaka}
+\label{sec:pustaka}
+\begin{table}[H]
+  \centering
+  \caption{Teknologi yang digunakan}
+  \label{tab:tech-stack}
+  \begin{tabularx}{\textwidth}{lL}
+    \toprule
+    \textbf{Komponen} & \textbf{Teknologi} \\
+    \midrule
+    Pustaka CKKS & Lattigo v6.2.0 \cite{lattigo} (\url{https://pkg.go.dev/github.com/tuneinsight/lattigo/v6}) \\
+    Bahasa server dan klien & Go \isi{versi} \\
+    GUI web & Svelte + Vite \isi{versi} \\
+    Penyimpanan & \isi{berkas JSON atomik / SQLite} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\isi{Alasan memilih Lattigo: Go murni, NTT dan RNS bawaan, API serialisasi biner, pemeriksaan parameter keamanan bawaan.}
+
+\section{Profil Parameter CKKS}
+\label{sec:profil}
+Konfigurasi parameter dipisahkan dari logika aplikasi dalam \texttt{configs/profiles.json}.
+
+\begin{table}[H]
+  \centering
+  \caption{Dua profil parameter CKKS}
+  \label{tab:profil}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Parameter} & \textbf{Profil \isi{A}} & \textbf{Profil \isi{B}} \\
+    \midrule
+    $\log_2 N$ & \nilai & \nilai \\
+    Jumlah slot ($N/2$) & \nilai & \nilai \\
+    \texttt{LogQ} (rantai modulus) & \nilai & \nilai \\
+    \texttt{LogP} & \nilai & \nilai \\
+    $\log_2(QP)$ total & \nilai & \nilai \\
+    Faktor skala $\log_2\Delta$ & \nilai & \nilai \\
+    Level maksimum & \nilai & \nilai \\
+    Tingkat keamanan & \isi{} & \isi{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\isi{Alasan pemilihan nilai, bukti bahwa keduanya mendukung dua perkalian beruntun tanpa \textit{bootstrapping}, dan kesesuaian dengan batas keamanan 128 bit.}
+
+\section{Pemetaan Operasi ke API Pustaka}
+\label{sec:pemetaan-api}
+\begin{table}[H]
+  \centering
+  \caption{Pemetaan notasi ke API Lattigo}
+  \label{tab:pemetaan-api}
+  \small
+  \begin{tabularx}{\textwidth}{lL}
+    \toprule
+    \textbf{Notasi} & \textbf{API Lattigo} \\
+    \midrule
+    Pembangkitan kunci & \isi{\texttt{rlwe.NewKeyGenerator}, \texttt{GenSecretKeyNew}, \texttt{GenPublicKeyNew}, \texttt{GenRelinearizationKeyNew}} \\
+    $\Enc_{\pk}(x)$ & \isi{\texttt{ckks.Encoder.Encode} + \texttt{rlwe.Encryptor.EncryptNew}} \\
+    $\Dec_{\sk}(c)$ & \isi{\texttt{rlwe.Decryptor.DecryptNew} + \texttt{Encoder.Decode}} \\
+    $c_1 \hadd c_2$, $c_1 \hsub c_2$ & \isi{\texttt{Evaluator.Add}, \texttt{Evaluator.Sub}} \\
+    $c_1 \hmul c_2$ & \isi{\texttt{Evaluator.MulRelinNew} + \texttt{Evaluator.Rescale}} \\
+    Penyelarasan level & \isi{\texttt{Evaluator.DropLevel}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\isi{Jelaskan \textit{behaviour} API: apakah \texttt{Add}/\texttt{Sub} menyamakan level otomatis, bagaimana skala setelah \texttt{Rescale} (tidak persis $\Delta$), dan cara menangani perbedaan skala.}
+
+\section{Pengelolaan Level dan Skala}
+\label{sec:level-skala}
+\begin{table}[H]
+  \centering
+  \caption{Level dan skala tiap tahap \texttt{Transact} (profil \isi{})}
+  \label{tab:level-skala}
+  \begin{tabular}{llcc}
+    \toprule
+    \textbf{Tahap} & \textbf{Ciphertext} & \textbf{Level} & $\log_2$\textbf{ skala} \\
+    \midrule
+    Masukan & $c_q$, $c_p$, $c_{1-d}$ & \nilai & \nilai \\
+    Setelah perkalian 1 & $c_1$ & \nilai & \nilai \\
+    Setelah perkalian 2 & $c_2$ & \nilai & \nilai \\
+    Pengurangan $k$ & $c_t$ & \nilai & \nilai \\
+    Saldo baru & $c_{\text{saldo}}'$ & \nilai & \nilai \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\isi{Kutipan kode evaluator, misalnya dari \texttt{internal/he/he.go}:}
+\begin{lstlisting}[language=Go,caption={Evaluasi tagihan di server},label={lst:bill}]
+// TODO: tempel potongan fungsi evaluasi tagihan
+\end{lstlisting}
+
+\section{Serialisasi dan Format Berkas}
+\label{sec:serialisasi}
+\begin{table}[H]
+  \centering
+  \caption{Format berkas dan serialisasi}
+  \label{tab:serialisasi}
+  \begin{tabularx}{\textwidth}{llL}
+    \toprule
+    \textbf{Artefak} & \textbf{Berkas} & \textbf{Format} \\
+    \midrule
+    Parameter & \isi{} & \isi{\texttt{ckks.ParametersLiteral} JSON / biner} \\
+    $\sk$ & \isi{} & \isi{\texttt{MarshalBinary}, hanya lokal} \\
+    $\pk$ & \isi{} & \isi{} \\
+    $\rk$ & \isi{} & \isi{} \\
+    \textit{Ciphertext} & --- & Biner \texttt{MarshalBinary} $\rightarrow$ Base64 standar (RFC 4648 \cite{rfc4648}) dalam JSON \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\isi{Versi format dan pustaka yang dibutuhkan untuk memuat data. Validasi saat memuat: \texttt{LogN}, level, dan parameter konteks dicocokkan sebelum evaluasi.}
+
+\section{Pemetaan ID dan Pembulatan}
+\label{sec:pemetaan-id}
+\isi{Pemetaan ID produk dan kode diskon (\textit{string}) ke bilangan bulat, lokasi penyimpanan pemetaan, toleransi pembulatan saat memulihkan ID dari hasil dekripsi (misalnya ditolak jika menyimpang $> 0{,}01$).}
+
+\section{Antarmuka Pengguna (GUI)}
+\label{sec:gui}
+\isi{Tangkapan layar tiap layanan, termasuk pratinjau \textit{ciphertext} Base64 berdampingan dengan hasil dekripsi, ekspor/impor kunci, dan peringatan saldo negatif.}
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=\textwidth]{gui-checkout.png}
+%   \caption{Halaman pembelian dengan pratinjau \textit{ciphertext}}
+%   \label{fig:gui-checkout}
+% \end{figure}

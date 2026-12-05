@@ -1,0 +1,253 @@
+\chapter{Pengujian dan Analisis}
+\label{ch:pengujian}
+
+\section{Lingkungan Pengujian}
+\label{sec:lingkungan}
+\begin{table}[H]
+  \centering
+  \caption{Lingkungan pengujian}
+  \label{tab:lingkungan}
+  \begin{tabularx}{\textwidth}{lL}
+    \toprule
+    Perangkat keras (CPU, RAM) & \isi{} \\
+    Sistem operasi & \isi{} \\
+    Bahasa dan \textit{runtime} & \isi{Go 1.x} \\
+    Pustaka & Lattigo v6.2.0 \\
+    Peramban & \isi{} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Toleransi galat yang ditetapkan sebelum pengujian: \isi{misalnya galat absolut $\le 10^{-2}$ untuk nilai uang}.
+
+% ---------------------------------------------------------------
+\section{Pengujian Fungsional dan Keamanan (U01--U05)}
+\label{sec:u01-u05}
+Setiap skenario dicatat dengan masukan, langkah, hasil yang diharapkan, dan hasil aktual. Rincian lengkap ada pada Lampiran~\ref{app:hasil-lengkap}.
+
+% Salin blok ini untuk tiap skenario.
+\subsection{U01 -- Aktivasi dan Saldo Awal}
+\begin{tabularx}{\textwidth}{lL}
+  \toprule
+  Masukan & \isi{} \\
+  Langkah & \isi{} \\
+  Diharapkan & Hasil dekripsi saldo mendekati 0 dalam toleransi \\
+  Aktual & \isi{nilai sebelum dibulatkan} \\
+  Status & \isi{Lulus/Gagal} \\
+  \bottomrule
+\end{tabularx}
+
+\isi{Tangkapan layar dan contoh JSON permintaan \texttt{Activate} yang memperlihatkan \textit{ciphertext}.}
+\begin{lstlisting}[language=json,caption={Contoh permintaan \texttt{Activate} (dipotong)},label={lst:json-activate}]
+{
+  "user_id": "...",
+  "balance": "AAAB...(Base64 dipotong)..."
+}
+\end{lstlisting}
+
+\subsection{U02 -- Persistensi Kunci dan Sesi}
+\isi{}
+
+\subsection{U03 -- Isolasi Antarpengguna}
+\isi{Dua akun dengan kunci berbeda; dekripsi \textit{ciphertext} akun 1 dengan kunci akun 2 menghasilkan nilai yang tidak sesuai acuan.}
+
+\subsection{U04 -- \textit{Topup} Berulang}
+\isi{Nominal bulat dan desimal; tabel saldo acuan vs dekripsi.}
+
+\subsection{U05 -- Transaksi dan Riwayat}
+\isi{Diskon persentase, potongan tetap, dan kombinasi. Contoh acuan: $p=12500$, $q=2$, $d=0{,}1$, $k=500 \Rightarrow t=22000$; saldo $100000 \rightarrow 78000$.}
+
+% ---------------------------------------------------------------
+\section{Pengujian Batas Evaluasi dan Masukan Tidak Valid (U06--U10)}
+\label{sec:u06-u10}
+
+\subsection{U06 -- Saldo Tidak Mencukupi}
+\isi{}
+
+\subsection{U07 -- Batas Kedalaman Perkalian}
+\begin{table}[H]
+  \centering
+  \caption{Level, skala, dan galat pada perkalian beruntun}
+  \label{tab:u07}
+  \begin{tabular}{cccl}
+    \toprule
+    \textbf{Perkalian ke-} & \textbf{Level} & $\log_2$\textbf{ skala} & \textbf{Hasil / galat} \\
+    \midrule
+    1 & \nilai & \nilai & \isi{} \\
+    2 & \nilai & \nilai & \isi{} \\
+    3 & \nilai & \nilai & \isi{ditolak pustaka / galat melampaui toleransi} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{U08 -- Muatan dan \textit{Ciphertext} Tidak Valid}
+\begin{table}[H]
+  \centering
+  \caption{Hasil uji masukan tidak valid}
+  \label{tab:u08}
+  \begin{tabularx}{\textwidth}{LccL}
+    \toprule
+    \textbf{Kasus} & \textbf{Status HTTP} & \textbf{Data berubah?} & \textbf{Catatan} \\
+    \midrule
+    JSON rusak & \nilai & \nilai & \\
+    Tipe data salah & \nilai & \nilai & \\
+    Base64 tidak valid & \nilai & \nilai & \\
+    Biner gagal dimuat & \nilai & \nilai & \\
+    \textit{Byte} diubah tetapi masih valid & \nilai & \nilai & \isi{tidak terdeteksi CKKS} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\isi{Bahas perbedaan validasi format dan deteksi manipulasi.}
+
+\subsection{U09 -- Kunci Evaluasi Berbeda}
+\isi{}
+
+\subsection{U10 -- Akun Belum Aktif}
+\isi{}
+
+% ---------------------------------------------------------------
+\section{Pengujian Performa}
+\label{sec:performa}
+Pengukuran dilakukan \isi{30} kali setelah 5 pengulangan pemanasan dengan pencatat waktu monotonik (\isi{\texttt{time.Now}/\texttt{time.Since} di Go memakai jam monotonik}). P95 dihitung dengan metode \textit{nearest-rank}, yaitu elemen ke-$\lceil 0{,}95n \rceil$ pada data terurut dengan indeks mulai dari 1.
+
+\begin{table}[H]
+  \centering
+  \caption{Waktu eksekusi (ms) untuk kedua profil}
+  \label{tab:performa}
+  \small
+  \begin{tabular}{llcccc}
+    \toprule
+     & & \multicolumn{2}{c}{\textbf{Profil \isi{A}}} & \multicolumn{2}{c}{\textbf{Profil \isi{B}}} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    \textbf{Kategori} & \textbf{Operasi} & Median & P95 & Median & P95 \\
+    \midrule
+    Pembangkitan kunci & $\sk$, $\pk$, $\rk$, parameter & \nilai & -- & \nilai & -- \\
+    \midrule
+    Kriptografi klien & \textit{Encode} + enkripsi & \nilai & \nilai & \nilai & \nilai \\
+     & Dekripsi + \textit{decode} & \nilai & \nilai & \nilai & \nilai \\
+    \midrule
+    Evaluasi server & \texttt{Add} & \nilai & \nilai & \nilai & \nilai \\
+     & \texttt{Sub} & \nilai & \nilai & \nilai & \nilai \\
+     & \texttt{Mult} & \nilai & \nilai & \nilai & \nilai \\
+     & \textit{Relinearization} & \nilai & \nilai & \nilai & \nilai \\
+     & \textit{Rescaling} & \nilai & \nilai & \nilai & \nilai \\
+    \midrule
+    \textit{End-to-end} & \texttt{Topup} & \nilai & \nilai & \nilai & \nilai \\
+     & \texttt{Transact} & \nilai & \nilai & \nilai & \nilai \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\isi{Jelaskan tahap yang tergabung bila pustaka menggabungkan beberapa langkah (misalnya \texttt{MulRelin}).}
+
+\section{Ukuran Artefak}
+\label{sec:ukuran}
+\begin{table}[H]
+  \centering
+  \caption{Ukuran artefak hasil serialisasi (KiB)}
+  \label{tab:ukuran}
+  \begin{tabular}{lcccc}
+    \toprule
+     & \multicolumn{2}{c}{\textbf{Profil \isi{A}}} & \multicolumn{2}{c}{\textbf{Profil \isi{B}}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Artefak} & Biner & Base64 & Biner & Base64 \\
+    \midrule
+    Parameter & \nilai & \nilai & \nilai & \nilai \\
+    $\sk$ & \nilai & -- & \nilai & -- \\
+    $\pk$ & \nilai & \nilai & \nilai & \nilai \\
+    $\rk$ & \nilai & \nilai & \nilai & \nilai \\
+    \textit{Ciphertext} saldo & \nilai & \nilai & \nilai & \nilai \\
+    \textit{Ciphertext} transaksi & \nilai & \nilai & \nilai & \nilai \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Akurasi Numerik}
+\label{sec:akurasi}
+Dengan $y$ nilai acuan dan $\hat{y}$ hasil dekripsi:
+\begin{equation}
+  e_{\text{abs}} = |\hat{y} - y|, \qquad
+  e_{\text{rel}} = \frac{|\hat{y} - y|}{|y|} \quad (y \neq 0).
+  \label{eq:galat}
+\end{equation}
+Saat $y = 0$, galat relatif dinyatakan tidak terdefinisi. Acuan dihitung dengan \isi{aritmetika desimal/rasional presisi tinggi, misalnya \texttt{math/big.Rat}}.
+
+\isi{Untuk tiap profil, lima rangkaian transaksi berurutan (kombinasi \textit{top up}, transaksi tanpa diskon, transaksi dengan diskon). Galat dicatat pada setiap perubahan saldo.}
+
+\begin{table}[H]
+  \centering
+  \caption{Ringkasan galat per rangkaian}
+  \label{tab:galat}
+  \small
+  \begin{tabular}{cccccc}
+    \toprule
+    \textbf{Profil} & \textbf{Rangkaian} & \textbf{Jumlah operasi} & \textbf{Maks $e_{\text{abs}}$} & \textbf{Maks $e_{\text{rel}}$} & \textbf{Rata-rata $e_{\text{abs}}$} \\
+    \midrule
+    \isi{A} & 1 & \nilai & \nilai & \nilai & \nilai \\
+     & 2 & \nilai & \nilai & \nilai & \nilai \\
+     & 3 & \nilai & \nilai & \nilai & \nilai \\
+     & 4 & \nilai & \nilai & \nilai & \nilai \\
+     & 5 & \nilai & \nilai & \nilai & \nilai \\
+    \midrule
+    \isi{B} & 1 & \nilai & \nilai & \nilai & \nilai \\
+     & 2 & \nilai & \nilai & \nilai & \nilai \\
+     & 3 & \nilai & \nilai & \nilai & \nilai \\
+     & 4 & \nilai & \nilai & \nilai & \nilai \\
+     & 5 & \nilai & \nilai & \nilai & \nilai \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\isi{Grafik galat terhadap urutan operasi (opsional).}
+
+% ---------------------------------------------------------------
+\section{Analisis}
+\label{sec:analisis}
+
+\subsection{Pengaruh Parameter terhadap Presisi, Latensi, Ukuran, dan Keamanan}
+\isi{Derajat polinomial, rantai modulus, dan skala; kaitkan dengan rekomendasi keamanan RLWE.}
+
+\subsection{Kerahasiaan terhadap Server dan \textit{Metadata} yang Terlihat}
+\isi{Mengapa server dengan $\pk$, $\rk$, dan \textit{ciphertext} saja tidak dapat membaca nilai. Informasi yang tetap terlihat (ID pengguna, ID produk, kode diskon, harga dasar, jumlah dan waktu transaksi, ukuran pesan) dan kesimpulan yang dapat ditarik darinya, misalnya menebak total tagihan dari harga produk dan pola transaksi.}
+
+\subsection{Risiko Kebocoran Kunci dan Parameter Tidak Aman}
+\isi{Kebocoran $\sk$, pengiriman konteks yang memuat $\sk$, parameter di luar rekomendasi pustaka.}
+
+\subsection{Keterbatasan Aproksimasi}
+\isi{Nilai uang dan pemulihan ID numerik; mengapa alur ini tidak menjamin kecukupan saldo sebelum transaksi.}
+
+\subsection{Kerahasiaan dan Integritas}
+\isi{CKKS tidak memberi integritas: server dapat mengubah atau mengganti \textit{ciphertext} tanpa terdeteksi. Kaitkan dengan U08 dan U09.}
+
+\subsection{\textit{Replay} dan \textit{Rollback}}
+\isi{Kemampuan rancangan saat ini; informasi tambahan yang dibutuhkan (ID permintaan, nomor urut, status tepercaya di klien).}
+
+% ---------------------------------------------------------------
+\section{Bonus}
+\label{sec:bonus}
+% Hapus subbagian yang tidak dikerjakan.
+
+\subsection{Evaluasi Tagihan dengan SIMD \textit{Batching}}
+\isi{\textit{Endpoint} tambahan, jumlah elemen, urutan slot, aturan \textit{padding}, penanganan \textit{batch} melebihi kapasitas. Uji 2 dan 8 tagihan dengan diskon berbeda per slot.}
+
+\begin{table}[H]
+  \centering
+  \caption{Perbandingan \textit{batch} SIMD dan pemrosesan satu per satu}
+  \label{tab:simd}
+  \begin{tabular}{lcccc}
+    \toprule
+     & \multicolumn{2}{c}{\textbf{2 tagihan}} & \multicolumn{2}{c}{\textbf{8 tagihan}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Metrik} & SIMD & Satu per satu & SIMD & Satu per satu \\
+    \midrule
+    Waktu evaluasi (ms) & \nilai & \nilai & \nilai & \nilai \\
+    Waktu \textit{end-to-end} (ms) & \nilai & \nilai & \nilai & \nilai \\
+    Ukuran data (KiB) & \nilai & \nilai & \nilai & \nilai \\
+    Maks $e_{\text{abs}}$ & \nilai & \nilai & \nilai & \nilai \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Dokumentasi API}
+\isi{Tautan: \apidoc. Kakas yang dipakai (misalnya OpenAPI + Redoc di GitHub Pages).}
+
+\subsection{Video Demo}
+\isi{Tautan: \video.}

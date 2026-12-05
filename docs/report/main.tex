@@ -1,0 +1,31 @@
+% Laporan Tugas 4 IF4020 Kriptografi 2026/2027
+% Kompilasi: latexmk -pdf main.tex  (lihat README.md di folder ini)
+\documentclass[11pt,a4paper,oneside]{report}
+
+\input{preamble}
+
+\begin{document}
+
+\input{sections/00-cover}
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01-pendahuluan}
+\input{sections/02-dasar-teori}
+\input{sections/03-perancangan}
+\input{sections/04-implementasi}
+\input{sections/05-pengujian}
+\input{sections/06-kesimpulan}
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\appendix
+\input{sections/07-lampiran}
+
+\end{document}

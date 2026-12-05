@@ -1,0 +1,128 @@
+% Spesifikasi: dibuat ringkas dan tidak menyita banyak halaman (target 2--4 halaman).
+\chapter{Dasar Teori}
+\label{ch:teori}
+
+\section{Skema CKKS}
+\label{sec:ckks}
+Skema Cheon--Kim--Kim--Song (CKKS) \cite{cheon2017ckks} adalah skema enkripsi homomorfik untuk aritmetika bilangan aproksimasi. Berbeda dengan BFV atau BGV yang bekerja pada bilangan bulat secara eksak, CKKS memperlakukan galat enkripsi sebagai bagian dari galat pembulatan biasa, seperti pada aritmetika titik kambang. Dekripsi menghasilkan nilai yang mendekati hasil sebenarnya, bukan nilai yang persis sama. Dengan sifat ini CKKS cocok untuk bilangan riil seperti saldo, harga, dan faktor diskon.
+
+Siklus kerja CKKS terdiri atas pembangkitan kunci, \textit{encoding}, enkripsi, evaluasi, dekripsi, dan \textit{decoding}. Notasi yang dipakai pada laporan ini mengikuti spesifikasi tugas:
+\begin{itemize}
+  \item $\Enc_{\pk}(x)$: \textit{encoding} lalu enkripsi nilai $x$ dengan kunci publik $\pk$;
+  \item $\Dec_{\sk}(c)$: dekripsi lalu \textit{decoding} \textit{ciphertext} $c$ dengan kunci rahasia $\sk$;
+  \item $c_1 \hadd c_2$ dan $c_1 \hsub c_2$: penjumlahan dan pengurangan homomorfik setelah level dan skala diselaraskan;
+  \item $c_1 \hmul c_2$: perkalian homomorfik yang diikuti \textit{relinearization} dan \textit{rescaling}.
+\end{itemize}
+Sifat homomorfiknya dapat dituliskan sebagai $\Dec_{\sk}(c_1 \hadd c_2) \approx x_1 + x_2$ dan $\Dec_{\sk}(c_1 \hmul c_2) \approx x_1 \cdot x_2$.
+
+\section{\textit{Ring Learning With Errors} (RLWE)}
+\label{sec:rlwe}
+Keamanan CKKS bersandar pada masalah \textit{Ring Learning With Errors} (RLWE) \cite{lyubashevsky2010rlwe}. Misalkan $N$ adalah pangkat dua dan $R_Q = \mathbb{Z}_Q[X]/(X^N+1)$ adalah ring polinomial berderajat kurang dari $N$ dengan koefisien modulo $Q$. Diberikan pasangan
+\begin{equation}
+  (a,\; b = -a \cdot s + e) \in R_Q^2,
+  \label{eq:rlwe}
+\end{equation}
+dengan $a$ acak seragam, $s$ rahasia berkoefisien kecil, dan $e$ galat kecil, masalah RLWE meminta pembeda antara $(a,b)$ dan pasangan acak seragam. Masalah ini diyakini sulit, termasuk bagi komputer kuantum.
+
+Pada CKKS, kunci rahasia adalah $\sk = s$ dan kunci publik adalah $\pk = (b, a)$ seperti pada \cref{eq:rlwe}. Sebuah \textit{ciphertext} adalah pasangan $c = (c_0, c_1) \in R_Q^2$ yang memenuhi
+\begin{equation}
+  c_0 + c_1 \cdot s = m + e \pmod{Q},
+  \label{eq:dekripsi}
+\end{equation}
+dengan $m$ \textit{plaintext} hasil \textit{encoding} dan $e$ galat kecil. Tanpa $s$, $c$ tidak dapat dibedakan dari pasangan acak sehingga server yang hanya memegang $\pk$, $\rk$, dan \textit{ciphertext} tidak dapat membaca nilainya.
+
+Tingkat keamanan ditentukan oleh perbandingan $N$ dan $\log_2 Q$ total (termasuk modulus khusus untuk \textit{key switching}). $N$ yang lebih besar atau $Q$ yang lebih kecil membuat masalah lebih sulit. Standar keamanan enkripsi homomorfik \cite{he-standard} memberikan batas atas $\log_2 Q$ untuk setiap $N$ agar mencapai keamanan 128 bit, seperti pada \cref{tab:batas-keamanan}.
+
+\begin{table}[H]
+  \centering
+  \caption{Batas $\log_2 Q$ maksimum untuk keamanan klasik 128 bit dengan kunci rahasia ternari \cite{he-standard}}
+  \label{tab:batas-keamanan}
+  \begin{tabular}{cccc}
+    \toprule
+    $N$ & $\log_2 N$ & $\log_2 Q$ maksimum & Jumlah slot ($N/2$) \\
+    \midrule
+    4096  & 12 & 109 & 2048 \\
+    8192  & 13 & 218 & 4096 \\
+    16384 & 14 & 438 & 8192 \\
+    32768 & 15 & 881 & 16384 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Keamanan CKKS juga perlu dipahami di luar IND-CPA biasa. Li dan Micciancio \cite{li2021ckks} menunjukkan bahwa hasil dekripsi CKKS memuat galat yang dapat dipakai untuk memulihkan kunci rahasia apabila hasil tersebut diberikan kepada pihak penyerang. Karena itu, hasil dekripsi tidak boleh dikirim kembali ke server.
+
+\section{\textit{Encoding} dan Faktor Skala}
+\label{sec:encoding}
+CKKS mengenkripsi vektor $\mathbf{z} \in \mathbb{C}^{N/2}$, bukan satu angka. Setiap posisi vektor disebut \textit{slot}. \textit{Encoding} memetakan $\mathbf{z}$ ke polinomial di $R = \mathbb{Z}[X]/(X^N+1)$ melalui kebalikan \textit{canonical embedding} $\tau$, yaitu evaluasi polinomial pada akar primitif ke-$2N$ dari satu. Karena koefisien polinomial harus bulat, vektor lebih dulu dikalikan dengan faktor skala $\Delta$ lalu dibulatkan:
+\begin{equation}
+  m(X) = \left\lfloor \Delta \cdot \tau^{-1}(\mathbf{z}) \right\rceil,
+  \qquad
+  \mathbf{z} \approx \frac{1}{\Delta}\, \tau\bigl(m(X)\bigr).
+  \label{eq:encoding}
+\end{equation}
+
+Faktor skala menentukan presisi. Galat dekripsi $e$ pada \cref{eq:dekripsi} ikut terbagi $\Delta$ saat \textit{decoding}, sehingga $\Delta$ yang lebih besar memberi lebih banyak bit presisi pecahan. Di sisi lain, nilai $\Delta \cdot |z|$ harus tetap lebih kecil dari modulus yang tersisa. Pada level terendah berlaku kira-kira $|z| < q_0 / (2\Delta)$, sehingga selisih bit antara $q_0$ dan $\Delta$ menentukan besar nilai yang dapat ditampung, misalnya saldo maksimum.
+
+\section{Rantai Modulus}
+\label{sec:modulus-chain}
+CKKS menyusun modulus $Q$ sebagai hasil kali bilangan prima
+\begin{equation}
+  Q_L = \prod_{i=0}^{L} q_i,
+  \label{eq:modulus-chain}
+\end{equation}
+yang disebut rantai modulus. Sebuah \textit{ciphertext} pada level $\ell$ hidup di $R_{Q_\ell}$ dengan $Q_\ell = q_0 q_1 \cdots q_\ell$. \textit{Ciphertext} baru berada pada level tertinggi $L$. Setiap \textit{rescaling} membuang satu prima sehingga level turun satu tingkat. Prima $q_0$ biasanya dipilih lebih besar dari $\Delta$ untuk menampung bagian bulat nilai, sedangkan $q_1, \dots, q_L$ dipilih mendekati $\Delta$.
+
+Banyaknya prima menentukan kedalaman perkalian (\textit{multiplicative depth}). Dengan $L+1$ prima, sebuah \textit{ciphertext} dapat mengalami $L$ perkalian beruntun sebelum mencapai level 0. Setelah itu perkalian berikutnya tidak lagi dapat diikuti \textit{rescaling} tanpa \textit{bootstrapping}. Di samping rantai $Q$, pustaka menambahkan modulus khusus $P$ yang hanya dipakai saat \textit{key switching}. Modulus ini ikut dihitung pada batas keamanan karena total yang dibandingkan pada \cref{tab:batas-keamanan} adalah $\log_2(QP)$.
+
+Operasi penjumlahan dan pengurangan hanya dapat dilakukan pada dua \textit{ciphertext} dengan level dan skala yang sama. Jika levelnya berbeda, \textit{ciphertext} pada level lebih tinggi diturunkan (\textit{modulus switching} atau \textit{drop level}) dengan membuang prima teratas tanpa mengubah skala.
+
+\section{\textit{Relinearization}}
+\label{sec:relin}
+Perkalian dua \textit{ciphertext} $c = (c_0, c_1)$ dan $c' = (c'_0, c'_1)$ menghasilkan tiga komponen
+\begin{equation}
+  (d_0, d_1, d_2) = \bigl(c_0 c'_0,\; c_0 c'_1 + c_1 c'_0,\; c_1 c'_1\bigr),
+  \label{eq:tensor}
+\end{equation}
+yang didekripsi terhadap $(1, s, s^2)$. Jika dibiarkan, ukuran \textit{ciphertext} terus bertambah setiap perkalian. \textit{Relinearization} mengubah $(d_0, d_1, d_2)$ kembali menjadi dua komponen yang didekripsi terhadap $(1, s)$. Proses ini memakai \textit{relinearization key} $\rk$, yaitu enkripsi $s^2$ di bawah $s$ dengan modulus tambahan $P$:
+\begin{equation}
+  (d'_0, d'_1) = (d_0, d_1) + \left\lfloor P^{-1} \cdot d_2 \cdot \rk \right\rceil.
+  \label{eq:relin}
+\end{equation}
+Kunci $\rk$ bersifat publik dan dikirim ke server, tetapi hanya berlaku untuk pasangan kunci yang membangkitkannya. Memakai $\rk$ dari pasangan kunci lain menghasilkan \textit{ciphertext} yang tidak lagi terdekripsi dengan benar.
+
+\section{\textit{Rescaling}}
+\label{sec:rescale}
+Setelah perkalian, skala \textit{plaintext} menjadi $\Delta^2$ dan galat ikut membesar. Jika dibiarkan, skala tumbuh secara eksponensial dan cepat melampaui modulus. \textit{Rescaling} membagi \textit{ciphertext} dengan prima teratas $q_\ell$:
+\begin{equation}
+  \mathrm{RS}(c) = \left\lfloor q_\ell^{-1} \cdot c \right\rceil \bmod Q_{\ell-1},
+  \qquad
+  \Delta' = \frac{\Delta^2}{q_\ell} \approx \Delta.
+  \label{eq:rescale}
+\end{equation}
+Hasilnya kembali berskala sekitar $\Delta$ dan berada satu level lebih rendah. Galat juga ikut terbagi sehingga \textit{rescaling} sekaligus mengendalikan pertumbuhan galat. Karena $q_\ell$ hanya mendekati $\Delta$, skala setelah \textit{rescaling} tidak persis $\Delta$. Pustaka mencatat skala setiap \textit{ciphertext} sebagai metadata, dan skala tersebut perlu diperhatikan sebelum menjumlahkan dua \textit{ciphertext}.
+
+\Cref{tab:efek-operasi} merangkum pengaruh setiap operasi terhadap level dan skala.
+
+\begin{table}[H]
+  \centering
+  \caption{Pengaruh operasi CKKS terhadap level dan skala}
+  \label{tab:efek-operasi}
+  \begin{tabularx}{\textwidth}{lccL}
+    \toprule
+    \textbf{Operasi} & \textbf{Level} & \textbf{Skala} & \textbf{Catatan} \\
+    \midrule
+    Enkripsi & $L$ & $\Delta$ & \textit{Ciphertext} baru \\
+    $c_1 \hadd c_2$, $c_1 \hsub c_2$ & tetap & tetap & Level dan skala kedua \textit{operand} harus sama \\
+    Perkalian (tensor) & tetap & $\Delta^2$ & Tiga komponen, perlu \textit{relinearization} \\
+    \textit{Relinearization} & tetap & tetap & Kembali ke dua komponen, butuh $\rk$ \\
+    \textit{Rescaling} & $\ell - 1$ & $\Delta^2/q_\ell \approx \Delta$ & Membuang satu prima \\
+    \textit{Drop level} & turun & tetap & Penyelarasan level sebelum operasi \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Peran \textit{Number Theoretic Transform} (NTT)}
+\label{sec:ntt}
+Operasi paling mahal pada CKKS adalah perkalian polinomial di $R_Q$. Perkalian langsung membutuhkan $O(N^2)$ operasi koefisien. \textit{Number Theoretic Transform} (NTT) adalah analog \textit{Fast Fourier Transform} pada bilangan bulat modulo prima. Dengan NTT, polinomial diubah ke representasi titik evaluasi sehingga perkalian menjadi perkalian per elemen. Biaya totalnya turun menjadi $O(N \log N)$. Untuk ring $X^N+1$ dipakai NTT negasiklik, yang mensyaratkan setiap prima memenuhi $q_i \equiv 1 \pmod{2N}$.
+
+NTT dipadukan dengan \textit{Residue Number System} (RNS) \cite{cheon2018rns}. Berdasarkan \textit{Chinese Remainder Theorem}, sebuah koefisien modulo $Q_\ell$ disimpan sebagai residu terhadap setiap prima $q_i$, sehingga perhitungan cukup memakai bilangan bulat 64 bit tanpa aritmetika bilangan besar. Pustaka modern seperti Lattigo \cite{lattigo} menyimpan \textit{ciphertext} dalam domain NTT secara bawaan, sehingga penjumlahan dan perkalian dilakukan per elemen pada setiap residu. Transformasi balik hanya dilakukan bila diperlukan, misalnya pada \textit{rescaling} dan \textit{key switching}.

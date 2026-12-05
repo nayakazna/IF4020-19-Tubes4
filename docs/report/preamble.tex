@@ -1,0 +1,133 @@
+% ---------- Bahasa dan font ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{lmodern}
+
+% ---------- Tata letak ----------
+\usepackage[a4paper,top=3cm,bottom=3cm,left=3cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small IF4020 Kriptografi -- Tugas 4}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Matematika ----------
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\Dec}{\mathrm{Dec}}
+\newcommand{\pk}{\mathit{pk}}
+\newcommand{\sk}{\mathit{sk}}
+\newcommand{\rk}{\mathit{rk}}
+\newcommand{\hadd}{\oplus}
+\newcommand{\hsub}{\ominus}
+\newcommand{\hmul}{\otimes}
+
+% ---------- Tabel dan gambar ----------
+\usepackage{graphicx}
+\graphicspath{{img/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{subcaption}
+\usepackage{xcolor}
+
+% ---------- Diagram ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\tikzset{
+  box/.style={draw,rounded corners,align=center,minimum height=1cm,inner sep=6pt,font=\small},
+  zone/.style={draw,dashed,rounded corners,inner sep=10pt},
+  arr/.style={-{Stealth[length=2.5mm]},thick},
+}
+
+% ---------- Kode dan algoritma ----------
+\usepackage{listings}
+\lstdefinelanguage{json}{
+  basicstyle=\ttfamily\footnotesize,
+  string=[s]{"}{"},
+  stringstyle=\color{teal},
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray},
+  literate={:}{{{\color{red!60!black}{:}}}}1
+           {,}{{{\color{red!60!black}{,}}}}1,
+}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=false,
+  frame=single,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+}
+\lstdefinelanguage{Go}{
+  morekeywords={break,case,chan,const,continue,default,defer,else,fallthrough,
+    for,func,go,goto,if,import,interface,map,package,range,return,select,struct,
+    switch,type,var,nil,true,false,error,string,int,float64,byte,bool},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]`,
+}
+\renewcommand{\lstlistingname}{Kode}
+\renewcommand{\lstlistlistingname}{Daftar Kode}
+% Pseudocode: float "algoritma" berisi lingkungan pseudocode (listings, $...$ = matematika).
+\newfloat{algoritma}{htbp}{loa}[chapter]
+\floatname{algoritma}{Algoritma}
+\lstnewenvironment{pseudocode}[1][]{%
+  \lstset{mathescape=true,basicstyle=\small\rmfamily,frame=tb,backgroundcolor=,
+    morekeywords={Masukan,Keluaran,kembalikan},#1}}{}
+
+% ---------- Penanda isian ----------
+% \isi{...} menandai bagian yang belum diisi; hapus definisi merah ini
+% (ganti dengan \newcommand{\isi}[1]{}) sebelum pengumpulan untuk mencari sisa.
+\newcommand{\isi}[1]{\leavevmode{\color{red}\textbf{[ISI:} #1\textbf{]}}}
+\newcommand{\nilai}{\leavevmode\textcolor{red}{\textbf{??}}}
+
+% ---------- Tautan ----------
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+% \cref{label} menghasilkan "Gambar 3.1", "Tabel 4.2", dst. (berbasis \autoref).
+\newcommand{\cref}{\autoref}
+\newcommand{\Cref}{\autoref}
+\addto\extrasindonesian{%
+  \def\figureautorefname{Gambar}%
+  \def\tableautorefname{Tabel}%
+  \def\chapterautorefname{Bab}%
+  \def\sectionautorefname{Bagian}%
+  \def\subsectionautorefname{Subbagian}%
+  \def\equationautorefname{Persamaan}%
+  \def\lstlistingautorefname{Kode}%
+  \def\algoritmaautorefname{Algoritma}%
+}
+
+% ---------- Data kelompok ----------
+\newcommand{\judul}{Implementasi \textit{Fully Homomorphic Encryption} Berbasis Skema CKKS pada Sistem Transaksi Toko Daring}
+\newcommand{\repo}{\url{https://github.com/nayakazna/IF4020-19-Tubes4}}
+\newcommand{\video}{\isi{tautan YouTube publik, jika bonus video dikerjakan}}
+\newcommand{\apidoc}{\isi{tautan dokumentasi API, jika bonus dikerjakan}}
