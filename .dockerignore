@@ -1,0 +1,7 @@
+.git
+var/
+*.key
+*.db
+web/node_modules
+web/dist
+docs/
