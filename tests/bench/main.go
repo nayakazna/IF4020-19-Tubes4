@@ -77,7 +77,7 @@ func run() error {
 	}
 	defer srv.stop()
 
-	var timings, sizes, sequences [][]string
+	var timings, sizes, sequences, simdRows [][]string
 	var summaries []summary
 	for _, name := range strings.Split(*only, ",") {
 		name = strings.TrimSpace(name)
@@ -109,6 +109,7 @@ func run() error {
 			return fmt.Errorf("profil %s: rangkaian: %w", name, err)
 		}
 		sequences = append(sequences, rows...)
+		simdRows = append(simdRows, b.simdRows...)
 	}
 
 	summaryRows := make([][]string, len(summaries))
@@ -123,6 +124,7 @@ func run() error {
 		{"timings.csv", []string{"profile", "metric", "run", "ns"}, timings},
 		{"summary.csv", []string{"profile", "metric", "covers", "n", "median_ms", "p95_ms", "min_ms", "max_ms"}, summaryRows},
 		{"sizes.csv", []string{"profile", "artifact", "binary_bytes", "base64_bytes", "binary_kib", "base64_kib"}, sizes},
+		{"simd.csv", []string{"profile", "bills", "mode", "server_median_ms", "e2e_median_ms", "ciphertext_kib", "max_abs_error"}, simdRows},
 		{"sequences.csv", []string{"profile", "sequence", "step", "operation", "value", "decrypted", "reference", "abs_error", "rel_error"}, sequences},
 	}
 	for _, f := range files {
@@ -166,14 +168,15 @@ type metric struct {
 }
 
 type bench struct {
-	profile string
-	literal ckks.ParametersLiteral
-	params  ckks.Parameters
-	cat     *catalog.Catalog
-	api     string
-	keys    *he.Keys
-	metrics []metric
-	users   int
+	profile  string
+	literal  ckks.ParametersLiteral
+	params   ckks.Parameters
+	cat      *catalog.Catalog
+	api      string
+	keys     *he.Keys
+	metrics  []metric
+	users    int
+	simdRows [][]string
 }
 
 // measure times op after prepare, which builds fresh inputs outside the
@@ -279,7 +282,10 @@ func (b *bench) measureAll() error {
 	}
 
 	// End to end through HTTP and the server's storage.
-	return b.endToEnd()
+	if err := b.endToEnd(); err != nil {
+		return err
+	}
+	return b.simd()
 }
 
 // transactedBalance returns a balance after one purchase (level L-2), the

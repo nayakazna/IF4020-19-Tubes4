@@ -1,48 +1,64 @@
 
 | Profil | Metrik | Median (ms) | P95 (ms) |
 |---|---|---:|---:|
-| kecil | keygen_params | 3.886 | 5.344 |
-| kecil | keygen_sk_pk | 2.063 | 2.791 |
-| kecil | keygen_rlk | 5.884 | 7.653 |
-| kecil | keygen_total | 12.831 | 15.337 |
-| kecil | client_encrypt_amount | 3.926 | 4.848 |
-| kecil | client_encrypt_metadata | 4.041 | 6.851 |
-| kecil | client_decrypt_amount | 4.216 | 6.168 |
-| kecil | client_decrypt_metadata | 6.634 | 8.680 |
-| kecil | server_parse_ciphertext | 0.619 | 1.078 |
-| kecil | server_topup_add | 0.180 | 0.248 |
-| kecil | server_encrypt_operands | 3.783 | 4.224 |
-| kecil | server_mul | 0.249 | 0.283 |
-| kecil | server_relinearize | 4.020 | 5.866 |
-| kecil | server_rescale | 0.711 | 1.558 |
-| kecil | server_transact_sub | 0.137 | 0.356 |
-| kecil | server_bill_evaluate | 8.863 | 10.197 |
-| kecil | server_transact_total | 13.980 | 21.314 |
-| kecil | server_batch_full | 13.860 | 17.339 |
-| kecil | e2e_topup | 34.926 | 66.333 |
-| kecil | e2e_transact | 72.871 | 101.269 |
-| kecil | e2e_batch_full | 42.644 | 58.891 |
-| besar | keygen_params | 4.354 | 6.111 |
-| besar | keygen_sk_pk | 4.578 | 7.248 |
-| besar | keygen_rlk | 11.460 | 15.372 |
-| besar | keygen_total | 20.589 | 22.428 |
-| besar | client_encrypt_amount | 8.180 | 10.931 |
-| besar | client_encrypt_metadata | 8.369 | 9.160 |
-| besar | client_decrypt_amount | 7.834 | 8.884 |
-| besar | client_decrypt_metadata | 12.770 | 15.788 |
-| besar | server_parse_ciphertext | 1.173 | 1.809 |
-| besar | server_topup_add | 0.781 | 0.946 |
-| besar | server_encrypt_operands | 7.897 | 8.215 |
-| besar | server_mul | 0.496 | 0.632 |
-| besar | server_relinearize | 8.894 | 10.735 |
-| besar | server_rescale | 1.524 | 2.003 |
-| besar | server_transact_sub | 0.247 | 0.312 |
-| besar | server_bill_evaluate | 18.593 | 19.942 |
-| besar | server_transact_total | 27.980 | 29.193 |
-| besar | server_batch_full | 27.624 | 28.717 |
-| besar | e2e_topup | 52.975 | 80.530 |
-| besar | e2e_transact | 121.912 | 144.986 |
-| besar | e2e_batch_full | 78.588 | 91.169 |
+| kecil | keygen_params | 3.828 | 5.094 |
+| kecil | keygen_sk_pk | 2.097 | 2.746 |
+| kecil | keygen_rlk | 5.826 | 6.788 |
+| kecil | keygen_total | 12.734 | 27.689 |
+| kecil | client_encrypt_amount | 9.768 | 12.112 |
+| kecil | client_encrypt_metadata | 9.574 | 12.979 |
+| kecil | client_decrypt_amount | 8.795 | 9.889 |
+| kecil | client_decrypt_metadata | 15.242 | 17.136 |
+| kecil | server_parse_ciphertext | 1.649 | 2.527 |
+| kecil | server_topup_add | 0.406 | 0.465 |
+| kecil | server_encrypt_operands | 9.187 | 10.977 |
+| kecil | server_mul | 0.614 | 0.775 |
+| kecil | server_relinearize | 9.332 | 11.152 |
+| kecil | server_rescale | 1.641 | 2.668 |
+| kecil | server_transact_sub | 0.315 | 0.709 |
+| kecil | server_bill_evaluate | 20.867 | 23.552 |
+| kecil | server_transact_total | 33.050 | 38.220 |
+| kecil | server_batch_full | 31.925 | 36.034 |
+| kecil | e2e_topup | 83.040 | 213.276 |
+| kecil | e2e_transact | 165.103 | 187.738 |
+| kecil | e2e_batch_full | 105.834 | 127.872 |
+| kecil | server_batch_2 | 34.252 | 38.204 |
+| kecil | server_single_2 | 70.808 | 78.418 |
+| kecil | e2e_batch_2 | 103.568 | 122.547 |
+| kecil | e2e_single_2 | 344.840 | 393.868 |
+| kecil | server_batch_8 | 38.088 | 50.736 |
+| kecil | server_single_8 | 281.906 | 324.547 |
+| kecil | e2e_batch_8 | 104.523 | 128.649 |
+| kecil | e2e_single_8 | 895.819 | 1050.514 |
+| besar | keygen_params | 5.455 | 6.714 |
+| besar | keygen_sk_pk | 4.741 | 11.231 |
+| besar | keygen_rlk | 13.478 | 29.303 |
+| besar | keygen_total | 23.588 | 48.222 |
+| besar | client_encrypt_amount | 14.960 | 25.685 |
+| besar | client_encrypt_metadata | 8.719 | 12.097 |
+| besar | client_decrypt_amount | 8.153 | 9.094 |
+| besar | client_decrypt_metadata | 14.794 | 24.285 |
+| besar | server_parse_ciphertext | 1.184 | 2.062 |
+| besar | server_topup_add | 0.306 | 0.517 |
+| besar | server_encrypt_operands | 8.104 | 11.669 |
+| besar | server_mul | 0.519 | 0.940 |
+| besar | server_relinearize | 8.722 | 9.562 |
+| besar | server_rescale | 1.495 | 1.976 |
+| besar | server_transact_sub | 0.256 | 0.450 |
+| besar | server_bill_evaluate | 18.682 | 24.113 |
+| besar | server_transact_total | 30.678 | 45.335 |
+| besar | server_batch_full | 28.854 | 34.841 |
+| besar | e2e_topup | 62.223 | 87.712 |
+| besar | e2e_transact | 149.567 | 193.672 |
+| besar | e2e_batch_full | 91.269 | 119.348 |
+| besar | server_batch_2 | 31.301 | 39.182 |
+| besar | server_single_2 | 66.876 | 90.659 |
+| besar | e2e_batch_2 | 78.833 | 95.540 |
+| besar | e2e_single_2 | 310.399 | 410.352 |
+| besar | server_batch_8 | 40.277 | 48.349 |
+| besar | server_single_8 | 248.373 | 325.950 |
+| besar | e2e_batch_8 | 88.388 | 151.745 |
+| besar | e2e_single_8 | 1662.946 | 1887.880 |
 
 | Profil | Artefak | Biner (KiB) | Base64 (KiB) |
 |---|---|---:|---:|
@@ -71,13 +87,13 @@
 
 | Profil | Rangkaian | Operasi | Galat absolut terbesar |
 |---|---|---:|---:|
-| kecil | R1 dasar | 5 | 1.808e-05 |
-| kecil | R2 nominal desimal | 6 | 3.148e-05 |
-| kecil | R3 panjang | 20 | 6.802e-05 |
-| kecil | R4 saldo negatif | 4 | 2.995e-05 |
-| kecil | R5 kuantitas besar | 5 | 2.511e-04 |
-| besar | R1 dasar | 5 | 1.920e-06 |
-| besar | R2 nominal desimal | 6 | 2.629e-06 |
-| besar | R3 panjang | 20 | 1.017e-05 |
-| besar | R4 saldo negatif | 4 | 6.510e-06 |
-| besar | R5 kuantitas besar | 5 | 1.970e-04 |
+| kecil | R1 dasar | 5 | 3.424e-05 |
+| kecil | R2 nominal desimal | 6 | 3.798e-05 |
+| kecil | R3 panjang | 20 | 1.234e-04 |
+| kecil | R4 saldo negatif | 4 | 2.010e-05 |
+| kecil | R5 kuantitas besar | 5 | 5.493e-04 |
+| besar | R1 dasar | 5 | 1.420e-06 |
+| besar | R2 nominal desimal | 6 | 5.285e-06 |
+| besar | R3 panjang | 20 | 4.679e-06 |
+| besar | R4 saldo negatif | 4 | 1.971e-06 |
+| besar | R5 kuantitas besar | 5 | 9.554e-05 |
