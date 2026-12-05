@@ -27,8 +27,8 @@ type account struct {
 	params ckks.Parameters
 }
 
-// store keeps one JSON file per account, plus its relinearization key in a
-// separate .rlk file. A single lock serializes all writes; every write goes
+// store keeps one JSON file per account, plus its public key in a .pk file
+// and its relinearization key in a .rlk file. A single lock serializes all writes; every write goes
 // to a temporary file first and is renamed into place, so a crash never
 // leaves a half-written account.
 type store struct {
@@ -47,11 +47,16 @@ func (s *store) path(id, ext string) string {
 	return filepath.Join(s.dir, id+ext)
 }
 
-func (s *store) create(a *account, relinKey []byte) error {
+// create writes the keys first and the account file last, so an account
+// exists only once both its keys are on disk.
+func (s *store) create(a *account, publicKey, relinKey []byte) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if _, err := os.Stat(s.path(a.UserID, ".json")); err == nil {
 		return errExists
+	}
+	if err := writeAtomic(s.path(a.UserID, ".pk"), publicKey); err != nil {
+		return err
 	}
 	if err := writeAtomic(s.path(a.UserID, ".rlk"), relinKey); err != nil {
 		return err

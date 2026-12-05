@@ -39,6 +39,11 @@ func main() {
 	}
 	s := &server{catalog: c, store: st}
 
+	log.Printf("server di http://%s, data di %s", *addr, *dataDir)
+	log.Fatal(http.ListenAndServe(*addr, s.routes()))
+}
+
+func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /catalog", s.getCatalog)
 	mux.HandleFunc("POST /activate", s.activate)
@@ -46,9 +51,7 @@ func main() {
 	mux.HandleFunc("POST /topup", s.topup)
 	mux.HandleFunc("POST /transact", s.transact)
 	mux.HandleFunc("GET /transactions/{id}", s.transactions)
-
-	log.Printf("server di http://%s, data di %s", *addr, *dataDir)
-	log.Fatal(http.ListenAndServe(*addr, mux))
+	return mux
 }
 
 func (s *server) getCatalog(w http.ResponseWriter, r *http.Request) {
@@ -69,15 +72,23 @@ func (s *server) activate(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if err := he.CheckParams(params); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if _, err := he.ParsePublicKey(params, req.PublicKey); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if _, err := he.ParseRelinKey(params, req.RelinKey); err != nil {
+		fail(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if _, err := he.ParseCiphertext(params, req.InitialBalance); err != nil {
 		fail(w, http.StatusBadRequest, "saldo awal: "+err.Error())
 		return
 	}
-	if len(req.RelinKey) == 0 {
-		fail(w, http.StatusBadRequest, "kunci evaluasi kosong")
-		return
-	}
-	err = s.store.create(&account{UserID: req.UserID, Params: req.Params, Balance: req.InitialBalance}, req.RelinKey)
+	err = s.store.create(&account{UserID: req.UserID, Params: req.Params, Balance: req.InitialBalance}, req.PublicKey, req.RelinKey)
 	if errors.Is(err, errExists) {
 		fail(w, http.StatusConflict, fmt.Sprintf("akun %s sudah aktif", req.UserID))
 		return
