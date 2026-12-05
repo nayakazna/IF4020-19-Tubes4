@@ -185,3 +185,45 @@ func TestTransactUpdatesEncryptedBalance(t *testing.T) {
 	s.call("GET", "/balance/alice", nil, http.StatusOK, &stored)
 	s.near("saldo tersimpan", stored.Balance, 70500.5)
 }
+
+func TestTransactKeepsMetadata(t *testing.T) {
+	s := newShop(t)
+	s.activate("alice")
+	req := s.purchase("alice", 3, 1, 4)
+	s.call("POST", "/transact", req, http.StatusOK, nil)
+
+	var history []proto.Transaction
+	s.call("GET", "/transactions/alice", nil, http.StatusOK, &history)
+	if len(history) != 1 || !bytes.Equal(history[0].Metadata, req.Metadata) {
+		t.Fatal("riwayat tidak mengembalikan ciphertext metadata yang dikirim")
+	}
+	got, err := s.keys.DecryptVector(history[0].Metadata, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []float64{3, 4, 1} {
+		if math.Abs(got[i]-want) > 0.01 {
+			t.Errorf("slot %d = %v, want %v", i, got[i], want)
+		}
+	}
+}
+
+func TestTransactRequiresMetadata(t *testing.T) {
+	s := newShop(t)
+	s.activate("alice")
+	before := s.topup("alice", 1000).Balance
+	for name, metadata := range map[string][]byte{"tidak ada": nil, "sampah": []byte("bukan ciphertext")} {
+		t.Run(name, func(t *testing.T) {
+			s.t = t
+			req := s.purchase("alice", 1, 0, 1)
+			req.Metadata = metadata
+			s.call("POST", "/transact", req, http.StatusBadRequest, nil)
+		})
+	}
+	s.t = t
+	var after proto.Balance
+	s.call("GET", "/balance/alice", nil, http.StatusOK, &after)
+	if !bytes.Equal(after.Balance, before) {
+		t.Error("saldo berubah setelah transaksi ditolak")
+	}
+}

@@ -150,6 +150,11 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, badRequest("kuantitas: " + err.Error())
 		}
+		// The metadata is only stored; checking it here keeps a broken
+		// record out of the history.
+		if _, err := he.ParseCiphertext(a.params, req.Metadata); err != nil {
+			return nil, badRequest("metadata: " + err.Error())
+		}
 		balance, err := he.ParseBalance(a.params, a.Balance)
 		if err != nil {
 			return nil, err
@@ -182,6 +187,7 @@ func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 			ProductID:     product.ID,
 			DiscountID:    discount.ID,
 			Quantity:      req.Quantity,
+			Metadata:      req.Metadata,
 			Total:         totalRaw,
 		})
 		return proto.TransactResult{TransactionID: id, Total: totalRaw, Balance: a.Balance}, nil

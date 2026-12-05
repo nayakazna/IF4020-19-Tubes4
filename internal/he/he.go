@@ -53,7 +53,7 @@ func ParseBalance(params ckks.Parameters, raw []byte) (*rlwe.Ciphertext, error) 
 
 func parse(params ckks.Parameters, raw []byte, levels ...int) (*rlwe.Ciphertext, error) {
 	ct := new(rlwe.Ciphertext)
-	if err := ct.UnmarshalBinary(raw); err != nil {
+	if unmarshal(ct, raw) != nil || ct.MetaData == nil || len(ct.Value) == 0 {
 		return nil, errors.New("ciphertext tidak valid")
 	}
 	switch {
