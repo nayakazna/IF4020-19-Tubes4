@@ -1,9 +1,9 @@
 profile,bills,mode,server_median_ms,e2e_median_ms,ciphertext_kib,max_abs_error
-kecil,2,simd,34.252,103.568,768.68,1.199e-05
-kecil,2,satu_per_satu,70.808,344.840,3074.73,3.669e-06
-kecil,8,simd,38.088,104.523,768.68,4.954e-05
-kecil,8,satu_per_satu,281.906,895.819,12298.94,5.166e-05
-besar,2,simd,31.301,78.833,1536.68,1.174e-06
-besar,2,satu_per_satu,66.876,310.399,6146.73,7.453e-07
-besar,8,simd,40.277,88.388,1536.68,2.838e-06
-besar,8,satu_per_satu,248.373,1662.946,24586.94,5.075e-06
+kecil,2,simd,36.015,128.071,768.68,3.126e-05
+kecil,2,satu_per_satu,91.121,420.769,3074.73,5.828e-05
+kecil,8,simd,32.463,130.269,768.68,2.591e-05
+kecil,8,satu_per_satu,350.831,2174.377,12298.94,1.123e-04
+besar,2,simd,85.500,208.394,1536.68,1.093e-06
+besar,2,satu_per_satu,155.330,775.412,6146.73,2.605e-06
+besar,8,simd,88.577,240.415,1536.68,6.330e-06
+besar,8,satu_per_satu,696.719,3962.615,24586.94,8.457e-06

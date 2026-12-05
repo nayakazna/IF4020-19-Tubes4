@@ -254,31 +254,32 @@ Setiap metrik diukur 30 kali setelah 5 pengulangan pemanasan oleh program \textt
   \caption{Waktu eksekusi (ms) untuk kedua profil}
   \label{tab:performa}
   \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{llcccc}
     \toprule
      & & \multicolumn{2}{c}{\textbf{Profil \texttt{kecil}}} & \multicolumn{2}{c}{\textbf{Profil \texttt{besar}}} \\
     \cmidrule(lr){3-4}\cmidrule(lr){5-6}
     \textbf{Kategori} & \textbf{Operasi} & Median & P95 & Median & P95 \\
     \midrule
-    Pembangkitan kunci & Parameter & @@T:kecil:keygen_params:median@@ & @@T:kecil:keygen_params:p95@@ & @@T:besar:keygen_params:median@@ & @@T:besar:keygen_params:p95@@ \\
-     & $\sk$ dan $\pk$ & @@T:kecil:keygen_sk_pk:median@@ & @@T:kecil:keygen_sk_pk:p95@@ & @@T:besar:keygen_sk_pk:median@@ & @@T:besar:keygen_sk_pk:p95@@ \\
-     & $\rk$ & @@T:kecil:keygen_rlk:median@@ & @@T:kecil:keygen_rlk:p95@@ & @@T:besar:keygen_rlk:median@@ & @@T:besar:keygen_rlk:p95@@ \\
-     & Total & @@T:kecil:keygen_total:median@@ & @@T:kecil:keygen_total:p95@@ & @@T:besar:keygen_total:median@@ & @@T:besar:keygen_total:p95@@ \\
+    Pembangkitan kunci & Parameter & 4,48 & 8,09 & 11,48 & 16,29 \\
+     & $\sk$ dan $\pk$ & 2,10 & 2,56 & 11,24 & 15,70 \\
+     & $\rk$ & 5,81 & 7,42 & 33,65 & 41,67 \\
+     & Total & 12,69 & 39,16 & 64,95 & 77,81 \\
     \midrule
-    Kriptografi klien & \textit{Encode} + enkripsi & @@T:kecil:client_encrypt_amount:median@@ & @@T:kecil:client_encrypt_amount:p95@@ & @@T:besar:client_encrypt_amount:median@@ & @@T:besar:client_encrypt_amount:p95@@ \\
-     & Dekripsi + \textit{decode} & @@T:kecil:client_decrypt_amount:median@@ & @@T:kecil:client_decrypt_amount:p95@@ & @@T:besar:client_decrypt_amount:median@@ & @@T:besar:client_decrypt_amount:p95@@ \\
+    Kriptografi klien & \textit{Encode} + enkripsi & 9,60 & 14,35 & 28,35 & 35,88 \\
+     & Dekripsi + \textit{decode} & 8,94 & 12,46 & 23,39 & 28,25 \\
     \midrule
-    Evaluasi server & \texttt{Add} (\texttt{Topup}) & @@T:kecil:server_topup_add:median@@ & @@T:kecil:server_topup_add:p95@@ & @@T:besar:server_topup_add:median@@ & @@T:besar:server_topup_add:p95@@ \\
-     & \texttt{Sub} & @@T:kecil:server_transact_sub:median@@ & @@T:kecil:server_transact_sub:p95@@ & @@T:besar:server_transact_sub:median@@ & @@T:besar:server_transact_sub:p95@@ \\
-     & \texttt{Mult} & @@T:kecil:server_mul:median@@ & @@T:kecil:server_mul:p95@@ & @@T:besar:server_mul:median@@ & @@T:besar:server_mul:p95@@ \\
-     & \textit{Relinearization} & @@T:kecil:server_relinearize:median@@ & @@T:kecil:server_relinearize:p95@@ & @@T:besar:server_relinearize:median@@ & @@T:besar:server_relinearize:p95@@ \\
-     & \textit{Rescaling} & @@T:kecil:server_rescale:median@@ & @@T:kecil:server_rescale:p95@@ & @@T:besar:server_rescale:median@@ & @@T:besar:server_rescale:p95@@ \\
-     & Enkripsi $p$, $1-d$, $k$ & @@T:kecil:server_encrypt_operands:median@@ & @@T:kecil:server_encrypt_operands:p95@@ & @@T:besar:server_encrypt_operands:median@@ & @@T:besar:server_encrypt_operands:p95@@ \\
-     & Tagihan (2 $\times$ \texttt{MulRelin} + \texttt{Rescale}, $\hsub k$) & @@T:kecil:server_bill_evaluate:median@@ & @@T:kecil:server_bill_evaluate:p95@@ & @@T:besar:server_bill_evaluate:median@@ & @@T:besar:server_bill_evaluate:p95@@ \\
-     & \texttt{Transact} lengkap & @@T:kecil:server_transact_total:median@@ & @@T:kecil:server_transact_total:p95@@ & @@T:besar:server_transact_total:median@@ & @@T:besar:server_transact_total:p95@@ \\
+    Evaluasi server & \texttt{Add} (\texttt{Topup}) & 0,38 & 0,39 & 0,86 & 1,23 \\
+     & \texttt{Sub} & 0,32 & 0,43 & 0,69 & 1,40 \\
+     & \texttt{Mult} & 0,73 & 1,05 & 1,23 & 2,19 \\
+     & \textit{Relinearization} & 9,09 & 11,07 & 20,24 & 24,37 \\
+     & \textit{Rescaling} & 1,56 & 2,15 & 4,17 & 6,86 \\
+     & Enkripsi $p$, $1-d$, $k$ & 9,51 & 15,02 & 20,77 & 22,97 \\
+     & Tagihan (2 $\times$ \texttt{MulRelin} + \texttt{Rescale}, $\hsub k$) & 21,91 & 28,00 & 53,30 & 70,87 \\
+     & \texttt{Transact} lengkap & 34,46 & 46,28 & 86,94 & 99,33 \\
     \midrule
-    \textit{End-to-end} & \texttt{Topup} & @@T:kecil:e2e_topup:median@@ & @@T:kecil:e2e_topup:p95@@ & @@T:besar:e2e_topup:median@@ & @@T:besar:e2e_topup:p95@@ \\
-     & \texttt{Transact} & @@T:kecil:e2e_transact:median@@ & @@T:kecil:e2e_transact:p95@@ & @@T:besar:e2e_transact:median@@ & @@T:besar:e2e_transact:p95@@ \\
+    \textit{End-to-end} & \texttt{Topup} & 80,03 & 111,47 & 154,80 & 182,26 \\
+     & \texttt{Transact} & 185,28 & 252,53 & 352,77 & 393,50 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -291,7 +292,7 @@ Cakupan tiap baris adalah sebagai berikut.
   \item \textbf{\textit{End-to-end}}: dari enkripsi di klien sampai dekripsi hasil, termasuk HTTP, validasi, evaluasi, dan penulisan atomik ke disk. Setiap putaran \texttt{Transact} memakai akun baru agar ukuran riwayat yang ditulis ulang tetap sama.
 \end{itemize}
 
-\textit{Relinearization} adalah operasi server termahal, sekitar 20 kali \texttt{Mult}, karena melibatkan \textit{key switching} dengan $\rk$. Satu tagihan menjalankannya dua kali. Enkripsi tiga operan katalog dengan $\pk$ menghabiskan sekitar sepertiga waktu \texttt{Transact} di server. Waktu \textit{end-to-end} jauh lebih besar dari evaluasi server, karena didominasi oleh enkripsi dan dekripsi di klien, penyandian Base64 dan JSON untuk \textit{ciphertext} ratusan KiB, serta penulisan berkas. Profil \texttt{besar} kira-kira dua kali lebih lambat dari \texttt{kecil} pada hampir semua operasi, sesuai dengan $N$ yang dua kali lipat.
+\textit{Relinearization} adalah operasi server termahal, sekitar 12 kali \texttt{Mult} pada \texttt{kecil} dan 16 kali pada \texttt{besar}, karena melibatkan \textit{key switching} dengan $\rk$. Satu tagihan menjalankannya dua kali. Enkripsi tiga operan katalog dengan $\pk$ menghabiskan sekitar seperempat waktu \texttt{Transact} di server, sedangkan evaluasi tagihan sekitar 60\%. Waktu \textit{end-to-end} jauh lebih besar dari evaluasi server, karena didominasi oleh enkripsi dan dekripsi di klien, penyandian Base64 dan JSON untuk \textit{ciphertext} ratusan KiB, serta penulisan berkas. Profil \texttt{besar} sekitar 1,7 sampai 3 kali lebih lambat dari \texttt{kecil} pada operasi klien, server, dan \textit{end-to-end}, sesuai dengan $N$ yang dua kali lipat. Selisih pada pembangkitan kunci lebih besar: $\sk$, $\pk$, dan $\rk$ sekitar 5 kali lebih lambat.
 
 \section{Ukuran Artefak}
 \label{sec:ukuran}
@@ -351,17 +352,17 @@ Galat dicatat pada setiap perubahan saldo, ditambah setiap tagihan dan saldo nol
     \toprule
     \textbf{Profil} & \textbf{Rangkaian} & \textbf{Jumlah operasi} & \textbf{Maks $e_{\text{abs}}$} & \textbf{Maks $e_{\text{rel}}$} & \textbf{Rata-rata $e_{\text{abs}}$} \\
     \midrule
-    \texttt{kecil} & R1 & @@Q:kecil:1:ops@@ & @@Q:kecil:1:maxabs@@ & @@Q:kecil:1:maxrel@@ & @@Q:kecil:1:meanabs@@ \\
-     & R2 & @@Q:kecil:2:ops@@ & @@Q:kecil:2:maxabs@@ & @@Q:kecil:2:maxrel@@ & @@Q:kecil:2:meanabs@@ \\
-     & R3 & @@Q:kecil:3:ops@@ & @@Q:kecil:3:maxabs@@ & @@Q:kecil:3:maxrel@@ & @@Q:kecil:3:meanabs@@ \\
-     & R4 & @@Q:kecil:4:ops@@ & @@Q:kecil:4:maxabs@@ & @@Q:kecil:4:maxrel@@ & @@Q:kecil:4:meanabs@@ \\
-     & R5 & @@Q:kecil:5:ops@@ & @@Q:kecil:5:maxabs@@ & @@Q:kecil:5:maxrel@@ & @@Q:kecil:5:meanabs@@ \\
+    \texttt{kecil} & R1 & 5 & $3{,}75 \times 10^{-5}$ & $1{,}24 \times 10^{-9}$ & $1{,}79 \times 10^{-5}$ \\
+     & R2 & 6 & $9{,}19 \times 10^{-5}$ & $3{,}90 \times 10^{-7}$ & $3{,}39 \times 10^{-5}$ \\
+     & R3 & 20 & $8{,}10 \times 10^{-5}$ & $1{,}45 \times 10^{-8}$ & $3{,}71 \times 10^{-5}$ \\
+     & R4 & 4 & $1{,}55 \times 10^{-4}$ & $3{,}93 \times 10^{-4}$ & $7{,}23 \times 10^{-5}$ \\
+     & R5 & 5 & $1{,}03 \times 10^{-3}$ & $2{,}84 \times 10^{-9}$ & $4{,}38 \times 10^{-4}$ \\
     \midrule
-    \texttt{besar} & R1 & @@Q:besar:1:ops@@ & @@Q:besar:1:maxabs@@ & @@Q:besar:1:maxrel@@ & @@Q:besar:1:meanabs@@ \\
-     & R2 & @@Q:besar:2:ops@@ & @@Q:besar:2:maxabs@@ & @@Q:besar:2:maxrel@@ & @@Q:besar:2:meanabs@@ \\
-     & R3 & @@Q:besar:3:ops@@ & @@Q:besar:3:maxabs@@ & @@Q:besar:3:maxrel@@ & @@Q:besar:3:meanabs@@ \\
-     & R4 & @@Q:besar:4:ops@@ & @@Q:besar:4:maxabs@@ & @@Q:besar:4:maxrel@@ & @@Q:besar:4:meanabs@@ \\
-     & R5 & @@Q:besar:5:ops@@ & @@Q:besar:5:maxabs@@ & @@Q:besar:5:maxrel@@ & @@Q:besar:5:meanabs@@ \\
+    \texttt{besar} & R1 & 5 & $1{,}42 \times 10^{-6}$ & $5{,}68 \times 10^{-11}$ & $5{,}75 \times 10^{-7}$ \\
+     & R2 & 6 & $2{,}32 \times 10^{-6}$ & $5{,}59 \times 10^{-9}$ & $1{,}11 \times 10^{-6}$ \\
+     & R3 & 20 & $1{,}42 \times 10^{-5}$ & $2{,}60 \times 10^{-9}$ & $5{,}74 \times 10^{-6}$ \\
+     & R4 & 4 & $1{,}12 \times 10^{-5}$ & $3{,}92 \times 10^{-5}$ & $6{,}00 \times 10^{-6}$ \\
+     & R5 & 5 & $2{,}04 \times 10^{-4}$ & $5{,}57 \times 10^{-10}$ & $1{,}08 \times 10^{-4}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -375,7 +376,7 @@ Galat relatif tagihan pada profil \texttt{kecil} sekitar $10^{-9}$. Dengan toler
 \label{sec:analisis}
 
 \subsection{Pengaruh Parameter terhadap Presisi, Latensi, Ukuran, dan Keamanan}
-Derajat polinomial $N$ menentukan keamanan, jumlah slot, dan biaya. Dengan rantai modulus yang sama panjangnya, menggandakan $N$ dari $2^{13}$ ke $2^{14}$ menggandakan ukuran kunci dan \textit{ciphertext} (\cref{tab:ukuran}) dan kira-kira menggandakan waktu tiap operasi (\cref{tab:performa}). Imbalannya adalah batas $\log_2(QP)$ yang jauh lebih longgar: 438 bit untuk 128 bit keamanan, dibanding 218 bit pada $N = 2^{13}$ \cite{he-standard}. Ruang ini dipakai profil \texttt{besar} untuk skala $2^{45}$, yang memberi sekitar satu orde besaran presisi lebih (\cref{tab:galat}), dan masih menyisakan keamanan di atas 192 bit.
+Derajat polinomial $N$ menentukan keamanan, jumlah slot, dan biaya. Dengan rantai modulus yang sama panjangnya, menggandakan $N$ dari $2^{13}$ ke $2^{14}$ menggandakan ukuran kunci dan \textit{ciphertext} (\cref{tab:ukuran}) dan memperlambat tiap operasi sekitar dua sampai tiga kali (\cref{tab:performa}). Imbalannya adalah batas $\log_2(QP)$ yang jauh lebih longgar: 438 bit untuk 128 bit keamanan, dibanding 218 bit pada $N = 2^{13}$ \cite{he-standard}. Ruang ini dipakai profil \texttt{besar} untuk skala $2^{45}$, yang memberi sekitar satu orde besaran presisi lebih (\cref{tab:galat}), dan masih menyisakan keamanan di atas 192 bit.
 
 Jumlah prima pada rantai $Q$ menentukan kedalaman perkalian. Empat prima memberi tiga perkalian (U07), cukup untuk tagihan dengan kedalaman dua. Menambah prima akan menambah kedalaman, tetapi juga menambah $\log_2(QP)$. Pada $N = 2^{13}$ hal itu sudah tidak mungkin tanpa jatuh di bawah 128 bit, karena profil \texttt{kecil} memakai 215 dari batas 218. Skala $\Delta$ menentukan presisi pecahan, sedangkan selisih bit antara $q_0$ (atau $q_0 q_1$ di level akhir) dan $\Delta$ menentukan besar bagian bulat yang dapat ditampung.
 
@@ -390,7 +391,7 @@ Seluruh kerahasiaan bergantung pada $\sk$. Siapa pun yang memperoleh berkas \tex
 Parameter dipilih oleh klien dan diterima server. Server memeriksa kelayakan evaluasi (minimal tiga prima $Q$, ada modulus $P$, satu level per \textit{rescaling}) serta membatasi ukurannya, tetapi tidak menolak parameter yang tidak aman secara kriptografis, misalnya $N$ kecil dengan $\log_2(QP)$ besar. Klien bawaan hanya memakai dua profil dari \texttt{configs/profiles.json} yang sudah diperiksa terhadap \cite{he-standard}. Klien lain yang memilih parameter lemah hanya melemahkan kerahasiaan datanya sendiri.
 
 \subsection{Keterbatasan Aproksimasi}
-CKKS menghasilkan aproksimasi, sehingga nilai uang tidak pernah tepat sama dengan acuan. Galat yang terukur ($\le 5 \times 10^{-4}$) jauh di bawah satu sen, dan nilai ditampilkan dengan pembulatan ke rupiah terdekat tanpa mengubah nilai tersimpan. Galat tumbuh sebanding dengan besarnya nilai, sehingga ada batas nominal praktis untuk tiap profil (\cref{sec:akurasi}). ID produk, ID diskon, dan kuantitas dalam \textit{metadata} dipulihkan dengan pembulatan ke bilangan bulat terdekat. Pemulihan ini aman karena galatnya sekitar $10^{-9}$, sedangkan jarak antarbilangan bulat adalah 1. Penyimpangan di atas 0,01 ditolak sebagai tanda \textit{ciphertext} yang rusak atau salah kunci.
+CKKS menghasilkan aproksimasi, sehingga nilai uang tidak pernah tepat sama dengan acuan. Galat yang terukur ($\le 1{,}1 \times 10^{-3}$) jauh di bawah satu sen, dan nilai ditampilkan dengan pembulatan ke rupiah terdekat tanpa mengubah nilai tersimpan. Galat tumbuh sebanding dengan besarnya nilai, sehingga ada batas nominal praktis untuk tiap profil (\cref{sec:akurasi}). ID produk, ID diskon, dan kuantitas dalam \textit{metadata} dipulihkan dengan pembulatan ke bilangan bulat terdekat. Pemulihan ini aman karena galatnya sekitar $10^{-9}$, sedangkan jarak antarbilangan bulat adalah 1. Penyimpangan di atas 0,01 ditolak sebagai tanda \textit{ciphertext} yang rusak atau salah kunci.
 
 Alur ini tidak menjamin kecukupan saldo sebelum transaksi. Perbandingan $s \ge t$ bukan operasi aritmetika yang tersedia langsung pada CKKS. Fungsi tanda hanya dapat didekati dengan polinomial berderajat tinggi, yang membutuhkan kedalaman jauh melebihi tiga level yang tersedia. Server karena itu selalu mengurangkan tagihan, dan hanya klien yang mengetahui saldo menjadi negatif (U06).
 
@@ -417,15 +418,15 @@ Rancangan saat ini tidak melindungi dari keduanya. Permintaan \texttt{Topup} ata
     \cmidrule(lr){2-3}\cmidrule(lr){4-5}
     \textbf{Metrik} & SIMD & Satu per satu & SIMD & Satu per satu \\
     \midrule
-    Waktu evaluasi (ms) & @@S:kecil:2:simd:server@@ & @@S:kecil:2:satu_per_satu:server@@ & @@S:kecil:8:simd:server@@ & @@S:kecil:8:satu_per_satu:server@@ \\
-    Waktu \textit{end-to-end} (ms) & @@S:kecil:2:simd:e2e@@ & @@S:kecil:2:satu_per_satu:e2e@@ & @@S:kecil:8:simd:e2e@@ & @@S:kecil:8:satu_per_satu:e2e@@ \\
-    Ukuran \textit{ciphertext} (KiB) & @@S:kecil:2:simd:kib@@ & @@S:kecil:2:satu_per_satu:kib@@ & @@S:kecil:8:simd:kib@@ & @@S:kecil:8:satu_per_satu:kib@@ \\
-    Maks $e_{\text{abs}}$ & @@S:kecil:2:simd:err@@ & @@S:kecil:2:satu_per_satu:err@@ & @@S:kecil:8:simd:err@@ & @@S:kecil:8:satu_per_satu:err@@ \\
+    Waktu evaluasi (ms) & 36,02 & 91,12 & 32,46 & 350,83 \\
+    Waktu \textit{end-to-end} (ms) & 128,07 & 420,77 & 130,27 & 2.174,38 \\
+    Ukuran \textit{ciphertext} (KiB) & 768,68 & 3.074,73 & 768,68 & 12.298,94 \\
+    Maks $e_{\text{abs}}$ & $3{,}13 \times 10^{-5}$ & $5{,}83 \times 10^{-5}$ & $2{,}59 \times 10^{-5}$ & $1{,}12 \times 10^{-4}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Tiap \textit{batch} bergiliran melalui ketiga produk dan keempat jenis diskon, sehingga slot yang bersebelahan memakai diskon berbeda. Waktu evaluasi \textit{batch} hampir tidak bergantung pada jumlah item, karena satu perkalian \textit{ciphertext} memproses semua slot sekaligus. Sebaliknya, cara satu per satu tumbuh linear. Pada profil \texttt{besar} polanya sama: evaluasi @@S:besar:8:simd:server@@ ms untuk 8 tagihan SIMD berbanding @@S:besar:8:satu_per_satu:server@@ ms satu per satu. \textit{Batch} penuh 4096 tagihan pada profil \texttt{kecil} hanya membutuhkan @@T:kecil:server_batch_full:median@@ ms. Ukuran data \textit{batch} tetap satu \textit{ciphertext} kuantitas dan satu \textit{ciphertext} tagihan berapa pun jumlah itemnya. Cara satu per satu mengirim dua \textit{ciphertext} segar dan menerima dua \textit{ciphertext} level 1 untuk setiap tagihan. Waktu \textit{end-to-end} satu per satu juga mencakup penyimpanan saldo dan riwayat untuk setiap transaksi, yang tidak dilakukan \textit{batch}. Galat kedua cara sebanding dan jauh di bawah toleransi, karena setiap slot menjalani operasi yang sama. Kebenaran \textit{batch} juga diuji di \texttt{cmd/server}: setiap slot sama dengan tagihan yang dihitung satu per satu, dan \textit{batch} kosong, melebihi kapasitas, atau berisi produk tak dikenal ditolak.
+Tiap \textit{batch} bergiliran melalui ketiga produk dan keempat jenis diskon, sehingga slot yang bersebelahan memakai diskon berbeda. Waktu evaluasi \textit{batch} hampir tidak bergantung pada jumlah item, karena satu perkalian \textit{ciphertext} memproses semua slot sekaligus. Sebaliknya, cara satu per satu tumbuh linear. Pada profil \texttt{besar} polanya sama: evaluasi 88,58 ms untuk 8 tagihan SIMD berbanding 696,72 ms satu per satu. \textit{Batch} penuh 4096 tagihan pada profil \texttt{kecil} hanya membutuhkan 33,33 ms. Ukuran data \textit{batch} tetap satu \textit{ciphertext} kuantitas dan satu \textit{ciphertext} tagihan berapa pun jumlah itemnya. Cara satu per satu mengirim dua \textit{ciphertext} segar dan menerima dua \textit{ciphertext} level 1 untuk setiap tagihan. Waktu \textit{end-to-end} satu per satu juga mencakup penyimpanan saldo dan riwayat untuk setiap transaksi, yang tidak dilakukan \textit{batch}. Galat kedua cara sebanding dan jauh di bawah toleransi, karena setiap slot menjalani operasi yang sama. Kebenaran \textit{batch} juga diuji di \texttt{cmd/server}: setiap slot sama dengan tagihan yang dihitung satu per satu, dan \textit{batch} kosong, melebihi kapasitas, atau berisi produk tak dikenal ditolak.
 
 \subsection{Dokumentasi API}
 Dokumentasi API dihasilkan dari anotasi di kode server oleh \texttt{scripts/docs.sh}: swag membentuk spesifikasi OpenAPI dan halaman Swagger UI, sedangkan doc2go membentuk dokumentasi paket Go. Hasilnya berupa HTML statis. Tautan: \apidoc.
