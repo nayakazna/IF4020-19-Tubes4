@@ -2,6 +2,7 @@ package he
 
 import (
 	"errors"
+	"sync"
 
 	"github.com/tuneinsight/lattigo/v6/core/rlwe"
 	"github.com/tuneinsight/lattigo/v6/schemes/ckks"
@@ -38,15 +39,29 @@ func EncryptOperands(params ckks.Parameters, pk *rlwe.PublicKey, prices, keeps, 
 	top := params.MaxLevel()
 	primeScale := func(level int) rlwe.Scale { return rlwe.NewScale(params.Q()[level]) }
 
+	// The three encryptions are independent, so each runs on its own
+	// goroutine. encryptAt builds a private encoder and encryptor: Lattigo's
+	// are not safe to share.
 	var ops Operands
-	var err error
-	if ops.Price, err = encryptAt(params, pk, prices, top, primeScale(top)); err != nil {
-		return nil, err
+	jobs := []struct {
+		out    **rlwe.Ciphertext
+		values []float64
+		level  int
+		scale  rlwe.Scale
+	}{
+		{&ops.Price, prices, top, primeScale(top)},
+		{&ops.Keep, keeps, top - 1, primeScale(top - 1)},
+		{&ops.Cut, cuts, top - BillDepth, params.DefaultScale()},
 	}
-	if ops.Keep, err = encryptAt(params, pk, keeps, top-1, primeScale(top-1)); err != nil {
-		return nil, err
+	errs := make([]error, len(jobs))
+	var wg sync.WaitGroup
+	for i, j := range jobs {
+		wg.Go(func() {
+			*j.out, errs[i] = encryptAt(params, pk, j.values, j.level, j.scale)
+		})
 	}
-	if ops.Cut, err = encryptAt(params, pk, cuts, top-BillDepth, params.DefaultScale()); err != nil {
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
 		return nil, err
 	}
 	return &ops, nil
