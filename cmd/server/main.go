@@ -23,6 +23,13 @@ type server struct {
 	store   *store
 }
 
+// @title			API Toko Daring CKKS
+// @version		1.0
+// @description	Server toko yang menghitung saldo dan tagihan langsung pada ciphertext CKKS (Lattigo v6.2.0). Server tidak memegang secret key.
+// @description	Semua bidang biner (parameter, kunci, ciphertext) berupa string Base64 standar dari serialisasi biner Lattigo. Uang dienkripsi dalam rupiah di slot 0.
+// @description	Permintaan yang ditolak tidak mengubah saldo maupun riwayat. Tidak ada autentikasi.
+// @host			localhost:8080
+// @BasePath		/
 func main() {
 	addr := flag.String("addr", "localhost:8080", "alamat server")
 	dataDir := flag.String("data", "var/server", "direktori data server")
@@ -55,10 +62,33 @@ func (s *server) routes() http.Handler {
 	return mux
 }
 
+// getCatalog returns the public product and discount list.
+//
+// @Summary     Katalog produk dan diskon
+// @Description Data terbuka. Contoh: curl http://localhost:8080/catalog
+// @Tags        katalog
+// @Produce     json
+// @Success     200 {object} catalog.Catalog "Daftar produk dan diskon"
+// @Router      /catalog [get]
 func (s *server) getCatalog(w http.ResponseWriter, r *http.Request) {
 	reply(w, s.catalog)
 }
 
+// activate opens an account and keeps its public artifacts.
+//
+// @Summary     Activate: aktifkan akun
+// @Description Menyimpan parameter, public key, relinearization key, dan saldo awal. Server tidak bisa memeriksa bahwa saldo awal bernilai nol.
+// @Description Parameter harus punya minimal tiga modulus Q dan satu modulus P (lihat configs/profiles.json). Ciphertext harus segar: level maksimum, skala bawaan.
+// @Description Contoh: curl -X POST http://localhost:8080/activate -H 'Content-Type: application/json' -d @activate.json
+// @Tags        akun
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Activate true "ID, parameter, kunci publik, dan saldo awal terenkripsi"
+// @Success     200 {object} proto.Balance "Akun aktif, saldo awal dikembalikan"
+// @Failure     400 {object} proto.Problem "JSON, Base64, parameter, kunci, ciphertext, atau ID tidak valid"
+// @Failure     409 {object} proto.Problem "ID sudah aktif"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /activate [post]
 func (s *server) activate(w http.ResponseWriter, r *http.Request) {
 	var req proto.Activate
 	if !decode(w, r, &req) {
@@ -101,6 +131,18 @@ func (s *server) activate(w http.ResponseWriter, r *http.Request) {
 	reply(w, proto.Balance{UserID: req.UserID, Balance: req.InitialBalance})
 }
 
+// balance is CheckBalance.
+//
+// @Summary     CheckBalance: ambil saldo
+// @Description Saldo berada di level maksimum, atau dua level di bawahnya setelah ada pembelian.
+// @Description Contoh: curl http://localhost:8080/balance/alice
+// @Tags        saldo
+// @Produce     json
+// @Param       id path string true "ID pengguna" example(alice)
+// @Success     200 {object} proto.Balance "Saldo terenkripsi"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /balance/{id} [get]
 func (s *server) balance(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	out, err := s.store.view(id, func(a *account) any {
@@ -109,6 +151,20 @@ func (s *server) balance(w http.ResponseWriter, r *http.Request) {
 	s.respond(w, id, out, err)
 }
 
+// topup adds an encrypted amount to the balance.
+//
+// @Summary     Topup: isi saldo
+// @Description saldo = saldo + nominal. Level ciphertext yang lebih tinggi diturunkan dulu agar sama; skala keduanya sudah sama.
+// @Description Contoh: curl -X POST http://localhost:8080/topup -H 'Content-Type: application/json' -d '{"user_id":"alice","amount":"<base64>"}'
+// @Tags        saldo
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Topup true "Nominal terenkripsi (ciphertext segar)"
+// @Success     200 {object} proto.Balance "Saldo baru"
+// @Failure     400 {object} proto.Problem "Muatan atau ciphertext tidak valid"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /topup [post]
 func (s *server) topup(w http.ResponseWriter, r *http.Request) {
 	var req proto.Topup
 	if !decode(w, r, &req) {
@@ -135,6 +191,21 @@ func (s *server) topup(w http.ResponseWriter, r *http.Request) {
 	s.respond(w, req.UserID, out, err)
 }
 
+// transact bills a purchase and subtracts it from the balance.
+//
+// @Summary     Transact: beli barang
+// @Description tagihan = harga x jumlah x (1 - d) - k, dengan dua perkalian ciphertext x ciphertext, masing-masing diikuti relinearization dan rescaling.
+// @Description Server mengenkripsi harga, (1 - d), dan k dengan public key pengguna. Kecukupan saldo tidak diperiksa: saldo bisa menjadi negatif.
+// @Description metadata mengenkripsi vektor [ID produk, jumlah, ID diskon] di slot 0 sampai 2. Saldo dan riwayat disimpan bersamaan.
+// @Tags        transaksi
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Transact true "Pilihan katalog, jumlah dan metadata terenkripsi"
+// @Success     200 {object} proto.TransactResult "ID transaksi, tagihan, dan saldo baru"
+// @Failure     400 {object} proto.Problem "Muatan atau ciphertext tidak valid, produk atau diskon tidak ada"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /transact [post]
 func (s *server) transact(w http.ResponseWriter, r *http.Request) {
 	var req proto.Transact
 	if !decode(w, r, &req) {
@@ -208,6 +279,17 @@ func (s *server) lookup(productID, discountID int) (catalog.Product, catalog.Dis
 	return product, discount, nil
 }
 
+// transactions is GetTransact, newest first.
+//
+// @Summary     GetTransact: riwayat transaksi
+// @Description Terbaru lebih dulu. Contoh: curl http://localhost:8080/transactions/alice
+// @Tags        transaksi
+// @Produce     json
+// @Param       id path string true "ID pengguna" example(alice)
+// @Success     200 {array} proto.Transaction "Riwayat"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /transactions/{id} [get]
 func (s *server) transactions(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	out, err := s.store.view(id, func(a *account) any {

@@ -10,6 +10,21 @@ import (
 
 // batch computes several bills in the slots of one ciphertext. It only reads
 // the account: balance and history stay as they are.
+//
+// @Summary     Tagihan batch (SIMD)
+// @Description Menghitung beberapa tagihan sekaligus di slot satu ciphertext. Slot ke-i pada quantities adalah jumlah untuk items[i]; slot ke-i pada totals adalah tagihannya.
+// @Description Jumlah item 1 sampai jumlah slot (4096 pada profil kecil, 8192 pada besar). Lebih dari itu ditolak dengan 400.
+// @Description Padding: server mengisi harga, (1 - d), dan potongan slot sisa dengan nol, sehingga slot sisa terdekripsi mendekati nol.
+// @Description Tidak mengubah saldo dan tidak menambah riwayat.
+// @Tags        transaksi
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Batch true "Daftar item dan satu ciphertext jumlah"
+// @Success     200 {object} proto.BatchResult "Satu ciphertext berisi semua tagihan"
+// @Failure     400 {object} proto.Problem "Muatan tidak valid, jumlah item di luar batas, produk atau diskon tidak ada"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /transact/batch [post]
 func (s *server) batch(w http.ResponseWriter, r *http.Request) {
 	var req proto.Batch
 	if !decode(w, r, &req) {
