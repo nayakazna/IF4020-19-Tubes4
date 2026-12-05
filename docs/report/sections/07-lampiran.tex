@@ -12,14 +12,30 @@
 \label{app:hasil-lengkap}
 
 \section{Perintah Pengujian}
+Semua perintah dijalankan dari akar repositori. Tes \textit{end-to-end} dan program \textit{benchmark} membangun serta menjalankan server dan klien sendiri dengan direktori data sementara, sehingga tidak perlu menyalakan apa pun lebih dulu.
+
 \begin{lstlisting}[language=bash,caption={Perintah mengulang pengujian},label={lst:perintah-uji}]
-# TODO: sesuaikan dengan skrip di repositori
+# Semua tes unit dan end-to-end, profil kecil
 go test ./...
+
+# U01-U10 end-to-end dengan log hasil dekripsi dan galat
+go test ./tests/... -v
+NKASHOP_PROFILE=besar go test ./tests/... -v
+
+# U07 dan U09 untuk kedua profil
+go test ./internal/he -v -run 'Depth|WrongRelin'
+
+# Benchmark, ukuran artefak, lima rangkaian transaksi, SIMD
+go run ./tests/bench                  # kedua profil, hasil di bench-results/
+go run ./tests/bench -profile kecil   # satu profil
 \end{lstlisting}
 
 \section{Tabel Hasil Lengkap U01--U10}
-\begin{longtable}{p{1cm}p{3.2cm}p{3.2cm}p{3.2cm}p{1.6cm}}
-  \caption{Hasil lengkap skenario pengujian}\label{tab:hasil-lengkap}\\
+Hasil di bawah berasal dari \texttt{bench-results/tests-kecil.log}. Seluruh skenario juga lulus dengan profil \texttt{besar} (\texttt{bench-results/tests-besar.log}).
+
+\small
+\begin{longtable}{p{0.9cm}p{3.4cm}p{3.3cm}p{4.2cm}p{1.2cm}}
+  \caption{Hasil lengkap skenario pengujian (profil \texttt{kecil})}\label{tab:hasil-lengkap}\\
   \toprule
   \textbf{ID} & \textbf{Masukan} & \textbf{Diharapkan} & \textbf{Aktual} & \textbf{Status} \\
   \midrule
@@ -28,22 +44,31 @@ go test ./...
   \textbf{ID} & \textbf{Masukan} & \textbf{Diharapkan} & \textbf{Aktual} & \textbf{Status} \\
   \midrule
   \endhead
-  U01 & & & & \\
-  U02 & & & & \\
-  U03 & & & & \\
-  U04 & & & & \\
-  U05 & & & & \\
-  U06 & & & & \\
-  U07 & & & & \\
-  U08 & & & & \\
-  U09 & & & & \\
-  U10 & & & & \\
+  U01 & \texttt{Activate} dengan $\Enc_{\pk}(0)$, lalu \texttt{CheckBalance}; aktivasi ulang ID sama & Saldo $\approx 0$ dalam toleransi; aktivasi ulang 409 & Saldo $3 \times 10^{-10}$; \textit{ciphertext} sama dengan yang disimpan; aktivasi ulang 409 & Lulus \\
+  U02 & Topup, transaksi, topup; ekspor kunci; restart server dan klien; impor di perangkat baru & Saldo dan riwayat terbaca tanpa kunci baru & Tanpa kunci 404; setelah impor saldo 54.234,5000013 (acuan 54.234,50), tagihan 21.999,9999987; sesi berlanjut & Lulus \\
+  U03 & Dua akun dengan kunci berbeda, masing-masing topup dan transaksi & Data terpisah; kunci B tidak memulihkan nilai A & Saldo A 6.250, B 82.500 benar; kunci B pada saldo A: $-4{,}3 \times 10^{16}$; pada \textit{metadata} A: $\sim 10^{40}$ & Lulus \\
+  U04 & Enam topup: 50.000; 12.345,67; 0,5; 100.000; 0,01; 7.500,25 & Saldo sama dengan jumlah acuan & Saldo akhir 169.846,4299999997; galat maks $4 \times 10^{-10}$ & Lulus \\
+  U05 & Topup 200.000; lima transaksi dengan tanpa diskon, 10\%, potongan 500, kombinasi & Tagihan, saldo, riwayat sesuai acuan & Galat maks $1{,}5 \times 10^{-4}$; riwayat lima entri, terbaru dulu; \textit{metadata} pulih & Lulus \\
+  U06 & Saldo 10.000; beli Cokelat $\times 2$ (30.000) & Saldo dikurangi, dekripsi negatif & 200 OK; saldo $-19.999{,}9999947$; tercatat di riwayat & Lulus \\
+  U07 & $1000 \times 1{,}5$ berulang, tiap kali MulRelin + Rescale & Gagal setelah level habis & Perkalian 1--3 benar (level 2, 1, 0); ke-4 ditolak \texttt{Rescale}, nilai rusak & Lulus \\
+  U08 & 13 muatan rusak dan \textit{ciphertext} profil lain; satu bit koefisien dibalik & 400 tanpa perubahan data; manipulasi dicatat & Semua 400, saldo dan riwayat tetap; bit dibalik diterima 200, saldo $-1{,}7 \times 10^{40}$ & Lulus \\
+  U09 & Tagihan 22.000 dievaluasi dengan $\rk$ pasangan lain & Ditolak atau hasil salah & Tanpa galat; dekripsi $-1{,}6 \times 10^{16}$ & Lulus \\
+  U10 & \texttt{CheckBalance}, \texttt{Topup}, \texttt{Transact}, \texttt{GetTransact} untuk ID tak aktif & 404 & Semua 404 dengan pesan & Lulus \\
   \bottomrule
 \end{longtable}
+\normalsize
 
 \section{Data Mentah \textit{Benchmark}}
-\isi{Tempel CSV atau rujuk berkas \texttt{bench-results/} di repositori. Contoh memasukkan CSV:}
-% \lstinputlisting[caption={Data mentah profil A}]{data/bench-profil-a.csv}
+Data mentah tersedia di folder \texttt{bench-results/} pada repositori:
+\begin{itemize}
+  \item \texttt{timings.csv}: 30 pengukuran per metrik dan profil, dalam nanodetik;
+  \item \texttt{summary.csv}, \texttt{summary.md}: median, P95, minimum, dan maksimum, beserta tahap yang tercakup;
+  \item \texttt{sizes.csv}: ukuran artefak biner dan Base64;
+  \item \texttt{sequences.csv}: lima rangkaian transaksi per profil, setiap perubahan saldo dan tagihan dengan nilai dekripsi mentah, acuan, galat absolut, dan galat relatif;
+  \item \texttt{simd.csv}: perbandingan \textit{batch} SIMD dan pemrosesan satu per satu;
+  \item \texttt{environment.txt}: perangkat keras, sistem operasi, versi Go dan Lattigo;
+  \item \texttt{tests-kecil.log}, \texttt{tests-besar.log}: keluaran \texttt{go test -v}.
+\end{itemize}
 
 \chapter{Pembagian Tugas}
 \label{app:pembagian}
@@ -55,9 +80,9 @@ go test ./...
     \toprule
     \textbf{NIM} & \textbf{Nama} & \textbf{Tugas} \\
     \midrule
-    13523094 & Zulfaqqar Nayaka Athadiansyah & \isi{} \\
-    13523125 & Dita Maheswari & \isi{} \\
-    13523149 & Naufarrel Zhafif Abhista & \isi{} \\
+    13523094 & Zulfaqqar Nayaka Athadiansyah & \isi{Kontribusi spesifik; pembagian awal (dokumen \texttt{docs/pembagian-tugas.md}) belum mencatat siapa memegang kripto dan server vs klien dan GUI} \\
+    13523125 & Dita Maheswari & Pengujian dan dokumen: skenario U01--U10 \textit{end-to-end}, program \textit{benchmark} dua profil, rangkaian transaksi dan galat, README, laporan \\
+    13523149 & Naufarrel Zhafif Abhista & \isi{Kontribusi spesifik} \\
     \bottomrule
   \end{tabularx}
 \end{table}

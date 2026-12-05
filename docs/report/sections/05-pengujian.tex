@@ -9,76 +9,210 @@
   \label{tab:lingkungan}
   \begin{tabularx}{\textwidth}{lL}
     \toprule
-    Perangkat keras (CPU, RAM) & \isi{} \\
-    Sistem operasi & \isi{} \\
-    Bahasa dan \textit{runtime} & \isi{Go 1.x} \\
+    Perangkat keras & Intel Core i7-13700HX (24 \textit{thread} logis), RAM \isi{kapasitas RAM} \\
+    Sistem operasi & Windows 11 Home Single Language (build 26200), amd64 \\
+    Bahasa dan \textit{runtime} & Go 1.27.1 \\
     Pustaka & Lattigo v6.2.0 \\
-    Peramban & \isi{} \\
+    Peramban & \isi{nama dan versi peramban} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Toleransi galat yang ditetapkan sebelum pengujian: \isi{misalnya galat absolut $\le 10^{-2}$ untuk nilai uang}.
+Toleransi galat ditetapkan sebelum pengujian: galat absolut $\le 0{,}01$ untuk setiap nilai uang (saldo dan tagihan), dan penyimpangan $\le 0{,}01$ dari bilangan bulat terdekat untuk ID dan kuantitas yang dipulihkan dari \textit{metadata}. Hasil dekripsi selalu dicatat sebelum dibulatkan.
+
+Skenario U01--U06, U08, dan U10 diotomasi sebagai tes \textit{end-to-end} di \texttt{tests/e2e}. Tes membangun dan menjalankan proses server (dan untuk U02, juga layanan lokal klien) dengan direktori data sementara, lalu memanggil REST API dengan \textit{ciphertext} asli. U07 dan U09 diuji sebagai evaluasi terisolasi di \texttt{internal/he}. Semua skenario dijalankan pada kedua profil dan lulus. Angka pada bab ini berasal dari profil \texttt{kecil} kecuali disebutkan lain. Rincian lengkap ada pada \cref{app:hasil-lengkap}.
 
 % ---------------------------------------------------------------
 \section{Pengujian Fungsional dan Keamanan (U01--U05)}
 \label{sec:u01-u05}
-Setiap skenario dicatat dengan masukan, langkah, hasil yang diharapkan, dan hasil aktual. Rincian lengkap ada pada Lampiran~\ref{app:hasil-lengkap}.
 
-% Salin blok ini untuk tiap skenario.
 \subsection{U01 -- Aktivasi dan Saldo Awal}
 \begin{tabularx}{\textwidth}{lL}
   \toprule
-  Masukan & \isi{} \\
-  Langkah & \isi{} \\
-  Diharapkan & Hasil dekripsi saldo mendekati 0 dalam toleransi \\
-  Aktual & \isi{nilai sebelum dibulatkan} \\
-  Status & \isi{Lulus/Gagal} \\
+  Masukan & ID baru, parameter profil, $\pk$, $\rk$, dan $\Enc_{\pk}(0)$ \\
+  Langkah & \texttt{POST /activate}, lalu \texttt{GET /balance/\{id\}}, lalu \texttt{Activate} ulang dengan ID yang sama \\
+  Diharapkan & Hasil dekripsi saldo mendekati 0 dalam toleransi; aktivasi ulang ditolak \\
+  Aktual & Saldo terdekripsi $3 \times 10^{-10}$ (galat $2{,}9 \times 10^{-10}$); \textit{ciphertext} dari \texttt{CheckBalance} identik dengan yang disimpan saat \texttt{Activate}; aktivasi ulang mendapat 409. Ukuran \textit{ciphertext} saldo 524.654 \textit{byte} biner atau 699.540 \textit{byte} Base64. \\
+  Status & Lulus \\
   \bottomrule
 \end{tabularx}
 
-\isi{Tangkapan layar dan contoh JSON permintaan \texttt{Activate} yang memperlihatkan \textit{ciphertext}.}
-\begin{lstlisting}[language=json,caption={Contoh permintaan \texttt{Activate} (dipotong)},label={lst:json-activate}]
+\Cref{lst:json-activate} menunjukkan bentuk permintaan \texttt{Activate}. Semua bidang biner adalah Base64 dari serialisasi Lattigo. Isinya dipotong karena panjang aslinya ratusan ribu karakter.
+
+\begin{lstlisting}[language=json,caption={Contoh permintaan \texttt{Activate} (Base64 dipotong)},label={lst:json-activate}]
 {
-  "user_id": "...",
-  "balance": "AAAB...(Base64 dipotong)..."
+  "user_id": "alice",
+  "params": "<Base64, 348 karakter>",
+  "public_key": "<Base64, 873.976 karakter>",
+  "relin_key": "<Base64, 3.495.960 karakter>",
+  "initial_balance": "<Base64, 699.540 karakter>"
 }
 \end{lstlisting}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{u01-aktivasi.png}
+  \caption{Akun aktif dengan saldo awal terenkripsi dan hasil dekripsi mentahnya}
+  \label{fig:u01}
+\end{figure}
+\isi{Gambar ini diambil dari GUI mode tiruan (\texttt{VITE\_MOCK}); ganti dengan tangkapan layar dari layanan sungguhan dengan nama berkas yang sama.}
+
 \subsection{U02 -- Persistensi Kunci dan Sesi}
-\isi{}
+\begin{tabularx}{\textwidth}{lL}
+  \toprule
+  Masukan & Topup 75.000, beli Kopi $\times 2$ dengan diskon KOMBO (22.000), topup 1.234,5 \\
+  Langkah & Ekspor kunci; hentikan server dan klien; jalankan ulang server dengan data yang sama dan klien di direktori kunci kosong (perangkat baru); periksa saldo; impor berkas kunci; periksa saldo dan riwayat; topup lagi \\
+  Diharapkan & Tanpa kunci saldo tidak terbaca; setelah impor saldo dan riwayat terbaca tanpa pembangkitan kunci baru \\
+  Aktual & Sebelum impor klien menjawab 404. Setelah impor $\pk$ sama dengan sebelum restart; saldo 54.234,5000013 (acuan 54.234,50), tagihan di riwayat 21.999,9999987 (acuan 22.000), \textit{metadata} pulih [1, 2, 3]; topup 100 setelah restart menghasilkan 54.334,5000013 \\
+  Status & Lulus \\
+  \bottomrule
+\end{tabularx}
+\isi{Tangkapan layar Ekspor kunci dan Impor kunci di GUI.}
 
 \subsection{U03 -- Isolasi Antarpengguna}
-\isi{Dua akun dengan kunci berbeda; dekripsi \textit{ciphertext} akun 1 dengan kunci akun 2 menghasilkan nilai yang tidak sesuai acuan.}
+\begin{tabularx}{\textwidth}{lL}
+  \toprule
+  Masukan & Akun A dan B dengan pasangan kunci berbeda, masing-masing dengan topup dan transaksi sendiri \\
+  Langkah & Periksa saldo dan riwayat tiap akun; dekripsi saldo, tagihan, dan \textit{metadata} A dengan kunci B \\
+  Diharapkan & Data kedua akun terpisah; kunci B tidak memulihkan nilai A \\
+  Aktual & Saldo A 6.249,99998 (acuan 6.250) dan B 82.500,00003 (acuan 82.500); riwayat masing-masing hanya berisi transaksinya sendiri. Dekripsi dengan kunci B menghasilkan $-4{,}3 \times 10^{16}$ untuk saldo A, $-3{,}0 \times 10^{16}$ untuk tagihan A, dan nilai sekitar $10^{40}$ untuk \textit{metadata} A, tanpa pesan galat dari pustaka. \\
+  Status & Lulus \\
+  \bottomrule
+\end{tabularx}
+
+Seperti diperkirakan spesifikasi, kunci yang salah tidak menimbulkan galat: pustaka tetap menghasilkan angka, tetapi angkanya acak dan jauh dari acuan.
 
 \subsection{U04 -- \textit{Topup} Berulang}
-\isi{Nominal bulat dan desimal; tabel saldo acuan vs dekripsi.}
+\begin{table}[H]
+  \centering
+  \caption{Saldo acuan dan hasil dekripsi pada \textit{top up} berulang}
+  \label{tab:u04}
+  \begin{tabular}{crrr}
+    \toprule
+    \textbf{Ke-} & \textbf{Nominal} & \textbf{Acuan} & \textbf{Dekripsi mentah} \\
+    \midrule
+    1 & 50.000 & 50.000,00 & 50.000,0000000001 \\
+    2 & 12.345,67 & 62.345,67 & 62.345,6700000003 \\
+    3 & 0,5 & 62.346,17 & 62.346,1700000004 \\
+    4 & 100.000 & 162.346,17 & 162.346,1700000003 \\
+    5 & 0,01 & 162.346,18 & 162.346,1799999998 \\
+    6 & 7.500,25 & 169.846,43 & 169.846,4299999997 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Galat absolut terbesar $4 \times 10^{-10}$. \textit{Ciphertext} yang dikembalikan \texttt{Topup} sama dengan yang dikembalikan \texttt{CheckBalance} berikutnya.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{u04-topup.png}
+  \caption{\textit{Top up} dengan permintaan dan respons \texttt{POST /topup} di panel lalu lintas}
+  \label{fig:u04}
+\end{figure}
+\isi{Gambar ini diambil dari GUI mode tiruan; ganti dengan tangkapan layar dari layanan sungguhan.}
 
 \subsection{U05 -- Transaksi dan Riwayat}
-\isi{Diskon persentase, potongan tetap, dan kombinasi. Contoh acuan: $p=12500$, $q=2$, $d=0{,}1$, $k=500 \Rightarrow t=22000$; saldo $100000 \rightarrow 78000$.}
+Contoh acuan spesifikasi ($p=12500$, $q=2$, $d=0{,}1$, $k=500$) menghasilkan $t = 22000$ dan saldo $100000 \rightarrow 78000$. Hasil dekripsinya 21.999,9999987 dan 77.999,9999936. \Cref{tab:u05} mencatat skenario lengkap dengan saldo awal 200.000.
+
+\begin{table}[H]
+  \centering
+  \caption{Tagihan dan saldo untuk tiap jenis diskon}
+  \label{tab:u05}
+  \small
+  \begin{tabular}{llrrr}
+    \toprule
+    \textbf{Pembelian} & \textbf{Diskon} & \textbf{Acuan tagihan} & \textbf{Dekripsi tagihan} & \textbf{Dekripsi saldo} \\
+    \midrule
+    Kopi $\times 2$ & tanpa diskon & 25.000 & 24.999,9999820 & 175.000,0000180 \\
+    Teh $\times 3$ & 10\% & 21.600 & 21.599,9999971 & 153.400,0000209 \\
+    Cokelat $\times 1$ & potongan 500 & 14.500 & 14.500,0000021 & 138.900,0000188 \\
+    Kopi $\times 4$ & 10\% + 500 & 44.500 & 44.499,9999169 & 94.400,0001018 \\
+    Teh $\times 10$ & 10\% + 500 & 71.500 & 71.499,9999571 & 22.900,0001447 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Galat absolut terbesar $1{,}45 \times 10^{-4}$, pada saldo akhir. \texttt{GetTransact} mengembalikan kelima transaksi dengan urutan terbaru lebih dulu. ID transaksi, ID produk, dan ID diskon cocok, kuantitas dan tagihan terdekripsi sesuai acuan, dan \textit{metadata} terdekripsi menjadi $[p_{id}, q, d_{id}]$ yang benar dengan penyimpangan jauh di bawah 0,01.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u05-1-transaksi.png}
+    \caption{Tanpa diskon}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u05-2-transaksi.png}
+    \caption{Diskon 10\%}
+  \end{subfigure}
+  \par\medskip
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u05-3-transaksi.png}
+    \caption{Potongan Rp500}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u05-4-transaksii2.png}
+    \caption{Kombinasi 10\% dan Rp500}
+  \end{subfigure}
+  \caption{Transaksi dengan tiap jenis diskon: struk tagihan, riwayat, dan permintaan \texttt{POST /transact}}
+  \label{fig:u05}
+\end{figure}
+\isi{Gambar ini diambil dari GUI mode tiruan; ganti dengan tangkapan layar dari layanan sungguhan.}
 
 % ---------------------------------------------------------------
 \section{Pengujian Batas Evaluasi dan Masukan Tidak Valid (U06--U10)}
 \label{sec:u06-u10}
 
 \subsection{U06 -- Saldo Tidak Mencukupi}
-\isi{}
+\begin{tabularx}{\textwidth}{lL}
+  \toprule
+  Masukan & Saldo 10.000; beli Cokelat $\times 2$ tanpa diskon (30.000) \\
+  Diharapkan & Server tetap mengurangi saldo; klien mendeteksi saldo negatif setelah dekripsi \\
+  Aktual & \texttt{Transact} dijawab 200. Tagihan 29.999,9999947; saldo $-19.999{,}9999947$ (acuan $-20.000$), sama lewat \texttt{CheckBalance}; transaksi tercatat di riwayat. Topup 25.000 setelahnya menghasilkan 5.000,0000053. \\
+  Status & Lulus \\
+  \bottomrule
+\end{tabularx}
+
+Server tidak dapat membandingkan dua \textit{ciphertext}, sehingga kecukupan saldo tidak dapat diperiksa sebelum transaksi dicatat. GUI memperingatkan saldo kurang dari perkiraan total sebelum membayar (\cref{fig:u06}). Setelah pembayaran, kartu saldo ditandai merah karena hasil dekripsinya negatif.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u06-saldo_kurang.png}
+    \caption{Peringatan sebelum membayar}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u06-transaksi_saldo_negatif.png}
+    \caption{Saldo negatif setelah dekripsi}
+  \end{subfigure}
+  \caption{Transaksi dengan saldo tidak mencukupi}
+  \label{fig:u06}
+\end{figure}
+\isi{Gambar ini diambil dari GUI mode tiruan; ganti dengan tangkapan layar dari layanan sungguhan.}
 
 \subsection{U07 -- Batas Kedalaman Perkalian}
+Nilai $\Enc(1000)$ dikalikan berulang dengan $\Enc(1{,}5)$. Setiap perkalian diikuti \textit{relinearization} dan \textit{rescaling}, tanpa \textit{bootstrapping}.
+
 \begin{table}[H]
   \centering
-  \caption{Level, skala, dan galat pada perkalian beruntun}
+  \caption{Level, skala, dan hasil pada perkalian beruntun}
   \label{tab:u07}
-  \begin{tabular}{cccl}
+  \small
+  \begin{tabular}{ccccrl}
     \toprule
-    \textbf{Perkalian ke-} & \textbf{Level} & $\log_2$\textbf{ skala} & \textbf{Hasil / galat} \\
+    \textbf{Profil} & \textbf{Ke-} & \textbf{Level} & $\log_2$\textbf{ skala} & \textbf{Acuan} & \textbf{Hasil dekripsi} \\
     \midrule
-    1 & \nilai & \nilai & \isi{} \\
-    2 & \nilai & \nilai & \isi{} \\
-    3 & \nilai & \nilai & \isi{ditolak pustaka / galat melampaui toleransi} \\
+    \texttt{kecil} & 1 & 2 & 40 & 1.500 & 1.499,9999991 \\
+     & 2 & 1 & 40 & 2.250 & 2.250,0000015 \\
+     & 3 & 0 & 40 & 3.375 & 3.375,0000045 \\
+     & 4 & 0 & 80 & 5.062,5 & $4{,}9 \times 10^{-8}$; \texttt{Rescale} ditolak \\
+    \midrule
+    \texttt{besar} & 1 & 2 & 45 & 1.500 & 1.500,0000000 \\
+     & 2 & 1 & 45 & 2.250 & 2.249,9999999 \\
+     & 3 & 0 & 45 & 3.375 & 3.374,9999999 \\
+     & 4 & 0 & 90 & 5.062,5 & $-7{,}2 \times 10^{-9}$; \texttt{Rescale} ditolak \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Tiga perkalian berhasil, satu untuk tiap prima di atas $q_0$. Pada perkalian keempat, \textit{ciphertext} sudah di level 0. Lattigo menolak dengan pesan \texttt{cannot Rescale: input Ciphertext level is too low}, skala tertahan di $\Delta^2$, dan hasil dekripsinya mendekati nol, bukan 5.062,5. Tagihan hanya memakai dua dari tiga perkalian yang tersedia.
 
 \subsection{U08 -- Muatan dan \textit{Ciphertext} Tidak Valid}
 \begin{table}[H]
@@ -89,26 +223,31 @@ Setiap skenario dicatat dengan masukan, langkah, hasil yang diharapkan, dan hasi
     \toprule
     \textbf{Kasus} & \textbf{Status HTTP} & \textbf{Data berubah?} & \textbf{Catatan} \\
     \midrule
-    JSON rusak & \nilai & \nilai & \\
-    Tipe data salah & \nilai & \nilai & \\
-    Base64 tidak valid & \nilai & \nilai & \\
-    Biner gagal dimuat & \nilai & \nilai & \\
-    \textit{Byte} diubah tetapi masih valid & \nilai & \nilai & \isi{tidak terdeteksi CKKS} \\
+    JSON rusak (\texttt{topup}, \texttt{transact}, \texttt{activate}) & 400 & Tidak & \\
+    Tipe data salah (\texttt{user\_id} angka, \texttt{product\_id} string) & 400 & Tidak & \\
+    Base64 tidak valid & 400 & Tidak & \\
+    Biner gagal dimuat, bidang kosong, parameter tidak valid & 400 & Tidak & Diperiksa sebelum \texttt{UnmarshalBinary} \\
+    Produk atau diskon tidak ada, ID tidak valid & 400 & Tidak & \\
+    \textit{Ciphertext} dari profil lain & 400 & Tidak & Bentuk tidak cocok dengan parameter akun \\
+    \textit{Byte} koefisien diubah tetapi masih valid & 200 & Ya & Tidak terdeteksi; saldo terdekripsi $-1{,}7 \times 10^{40}$ \\
     \bottomrule
   \end{tabularx}
 \end{table}
-\isi{Bahas perbedaan validasi format dan deteksi manipulasi.}
+
+Ketiga belas muatan rusak dan \textit{ciphertext} dari profil lain ditolak dengan 400 dan pesan galat. Setelah semuanya, saldo identik \textit{byte} demi \textit{byte} dengan sebelumnya dan riwayat tetap kosong. Tes unit di \texttt{internal/he} menambah ratusan variasi biner rusak untuk parameter, kunci, dan \textit{ciphertext} (terpotong, kelebihan satu \textit{byte}, panjang palsu di setiap posisi \textit{header}, seluruhnya nol atau \texttt{0xff}), dan semuanya ditolak tanpa \textit{panic}.
+
+Hasil baris terakhir menunjukkan perbedaan antara validasi format dan deteksi manipulasi. Membalik satu bit pada satu koefisien tidak mengubah ukuran maupun \textit{header}, sehingga \textit{ciphertext} masih sah sebagai elemen ring dan diterima. Server menjumlahkannya ke saldo, dan saldo pengguna rusak permanen. CKKS bersifat \textit{malleable} dan tidak menyertakan autentikasi \textit{ciphertext}. Dari sudut pandang server, \textit{ciphertext} yang diubah tidak dapat dibedakan dari enkripsi nilai lain. Mendeteksi manipulasi memerlukan mekanisme di luar CKKS, misalnya MAC atau tanda tangan dari klien atas \textit{ciphertext} yang dikirim (\cref{sec:analisis}).
 
 \subsection{U09 -- Kunci Evaluasi Berbeda}
-\isi{}
+Tagihan acuan 22.000 ($p=12500$, $q=2$, $d=0{,}1$, $k=500$) dievaluasi dengan $\rk$ dari pasangan kunci lain, lalu didekripsi dengan $\sk$ pemilik akun. Pustaka tidak mengembalikan galat apa pun. Hasil dekripsinya $-1{,}6 \times 10^{16}$ pada profil \texttt{kecil} dan $1{,}8 \times 10^{19}$ pada profil \texttt{besar}. \textit{Relinearization} dengan kunci yang salah menghasilkan \textit{ciphertext} yang bentuknya sah tetapi didekripsi menjadi sampah. Server juga tidak dapat mendeteksinya saat \texttt{Activate}: $\rk$ milik pasangan lain dengan parameter yang sama memiliki bentuk yang identik. Yang dapat ditolak hanya $\rk$ dari profil lain, kosong, atau berisi data acak (diuji di \texttt{cmd/server}).
 
 \subsection{U10 -- Akun Belum Aktif}
-\isi{}
+\texttt{CheckBalance}, \texttt{Topup}, \texttt{Transact}, dan \texttt{GetTransact} untuk ID yang belum pernah diaktifkan semuanya dijawab 404 dengan pesan \texttt{akun <id> belum diaktifkan}. ID yang tidak sah sebagai nama berkas, misalnya \texttt{..\%2Fetc}, juga dijawab 404 tanpa menyentuh berkas di luar direktori data. Status: lulus.
 
 % ---------------------------------------------------------------
 \section{Pengujian Performa}
 \label{sec:performa}
-Pengukuran dilakukan \isi{30} kali setelah 5 pengulangan pemanasan dengan pencatat waktu monotonik (\isi{\texttt{time.Now}/\texttt{time.Since} di Go memakai jam monotonik}). P95 dihitung dengan metode \textit{nearest-rank}, yaitu elemen ke-$\lceil 0{,}95n \rceil$ pada data terurut dengan indeks mulai dari 1.
+Setiap metrik diukur 30 kali setelah 5 pengulangan pemanasan oleh program \texttt{tests/bench}. Pencatat waktunya monotonik. Di Windows dipakai \texttt{QueryPerformanceCounter} dengan resolusi 100 ns, karena jam monotonik bawaan Go di Windows hanya beresolusi sekitar 1 ms dan terlalu kasar untuk operasi seperti \texttt{Add}. Di sistem lain dipakai \texttt{time.Now}/\texttt{time.Since}. P95 dihitung dengan metode \textit{nearest-rank}, yaitu elemen ke-$\lceil 0{,}95n \rceil$ (elemen ke-29 untuk $n=30$) pada data terurut dengan indeks mulai dari 1. Median untuk $n$ genap adalah rata-rata dua elemen tengah.
 
 \begin{table}[H]
   \centering
@@ -117,49 +256,71 @@ Pengukuran dilakukan \isi{30} kali setelah 5 pengulangan pemanasan dengan pencat
   \small
   \begin{tabular}{llcccc}
     \toprule
-     & & \multicolumn{2}{c}{\textbf{Profil \isi{A}}} & \multicolumn{2}{c}{\textbf{Profil \isi{B}}} \\
+     & & \multicolumn{2}{c}{\textbf{Profil \texttt{kecil}}} & \multicolumn{2}{c}{\textbf{Profil \texttt{besar}}} \\
     \cmidrule(lr){3-4}\cmidrule(lr){5-6}
     \textbf{Kategori} & \textbf{Operasi} & Median & P95 & Median & P95 \\
     \midrule
-    Pembangkitan kunci & $\sk$, $\pk$, $\rk$, parameter & \nilai & -- & \nilai & -- \\
+    Pembangkitan kunci & Parameter & @@T:kecil:keygen_params:median@@ & @@T:kecil:keygen_params:p95@@ & @@T:besar:keygen_params:median@@ & @@T:besar:keygen_params:p95@@ \\
+     & $\sk$ dan $\pk$ & @@T:kecil:keygen_sk_pk:median@@ & @@T:kecil:keygen_sk_pk:p95@@ & @@T:besar:keygen_sk_pk:median@@ & @@T:besar:keygen_sk_pk:p95@@ \\
+     & $\rk$ & @@T:kecil:keygen_rlk:median@@ & @@T:kecil:keygen_rlk:p95@@ & @@T:besar:keygen_rlk:median@@ & @@T:besar:keygen_rlk:p95@@ \\
+     & Total & @@T:kecil:keygen_total:median@@ & @@T:kecil:keygen_total:p95@@ & @@T:besar:keygen_total:median@@ & @@T:besar:keygen_total:p95@@ \\
     \midrule
-    Kriptografi klien & \textit{Encode} + enkripsi & \nilai & \nilai & \nilai & \nilai \\
-     & Dekripsi + \textit{decode} & \nilai & \nilai & \nilai & \nilai \\
+    Kriptografi klien & \textit{Encode} + enkripsi & @@T:kecil:client_encrypt_amount:median@@ & @@T:kecil:client_encrypt_amount:p95@@ & @@T:besar:client_encrypt_amount:median@@ & @@T:besar:client_encrypt_amount:p95@@ \\
+     & Dekripsi + \textit{decode} & @@T:kecil:client_decrypt_amount:median@@ & @@T:kecil:client_decrypt_amount:p95@@ & @@T:besar:client_decrypt_amount:median@@ & @@T:besar:client_decrypt_amount:p95@@ \\
     \midrule
-    Evaluasi server & \texttt{Add} & \nilai & \nilai & \nilai & \nilai \\
-     & \texttt{Sub} & \nilai & \nilai & \nilai & \nilai \\
-     & \texttt{Mult} & \nilai & \nilai & \nilai & \nilai \\
-     & \textit{Relinearization} & \nilai & \nilai & \nilai & \nilai \\
-     & \textit{Rescaling} & \nilai & \nilai & \nilai & \nilai \\
+    Evaluasi server & \texttt{Add} (\texttt{Topup}) & @@T:kecil:server_topup_add:median@@ & @@T:kecil:server_topup_add:p95@@ & @@T:besar:server_topup_add:median@@ & @@T:besar:server_topup_add:p95@@ \\
+     & \texttt{Sub} & @@T:kecil:server_transact_sub:median@@ & @@T:kecil:server_transact_sub:p95@@ & @@T:besar:server_transact_sub:median@@ & @@T:besar:server_transact_sub:p95@@ \\
+     & \texttt{Mult} & @@T:kecil:server_mul:median@@ & @@T:kecil:server_mul:p95@@ & @@T:besar:server_mul:median@@ & @@T:besar:server_mul:p95@@ \\
+     & \textit{Relinearization} & @@T:kecil:server_relinearize:median@@ & @@T:kecil:server_relinearize:p95@@ & @@T:besar:server_relinearize:median@@ & @@T:besar:server_relinearize:p95@@ \\
+     & \textit{Rescaling} & @@T:kecil:server_rescale:median@@ & @@T:kecil:server_rescale:p95@@ & @@T:besar:server_rescale:median@@ & @@T:besar:server_rescale:p95@@ \\
+     & Enkripsi $p$, $1-d$, $k$ & @@T:kecil:server_encrypt_operands:median@@ & @@T:kecil:server_encrypt_operands:p95@@ & @@T:besar:server_encrypt_operands:median@@ & @@T:besar:server_encrypt_operands:p95@@ \\
+     & Tagihan (2 $\times$ \texttt{MulRelin} + \texttt{Rescale}, $\hsub k$) & @@T:kecil:server_bill_evaluate:median@@ & @@T:kecil:server_bill_evaluate:p95@@ & @@T:besar:server_bill_evaluate:median@@ & @@T:besar:server_bill_evaluate:p95@@ \\
+     & \texttt{Transact} lengkap & @@T:kecil:server_transact_total:median@@ & @@T:kecil:server_transact_total:p95@@ & @@T:besar:server_transact_total:median@@ & @@T:besar:server_transact_total:p95@@ \\
     \midrule
-    \textit{End-to-end} & \texttt{Topup} & \nilai & \nilai & \nilai & \nilai \\
-     & \texttt{Transact} & \nilai & \nilai & \nilai & \nilai \\
+    \textit{End-to-end} & \texttt{Topup} & @@T:kecil:e2e_topup:median@@ & @@T:kecil:e2e_topup:p95@@ & @@T:besar:e2e_topup:median@@ & @@T:besar:e2e_topup:p95@@ \\
+     & \texttt{Transact} & @@T:kecil:e2e_transact:median@@ & @@T:kecil:e2e_transact:p95@@ & @@T:besar:e2e_transact:median@@ & @@T:besar:e2e_transact:p95@@ \\
     \bottomrule
   \end{tabular}
 \end{table}
-\isi{Jelaskan tahap yang tergabung bila pustaka menggabungkan beberapa langkah (misalnya \texttt{MulRelin}).}
+
+Cakupan tiap baris adalah sebagai berikut.
+\begin{itemize}
+  \item \textbf{Pembangkitan kunci}: parameter, $\sk$ dan $\pk$ (satu panggilan \texttt{GenKeyPairNew}), serta $\rk$ diukur terpisah. Baris total adalah \texttt{he.Generate} yang membentuk parameter lalu ketiga kunci.
+  \item \textbf{Kriptografi klien}: \textit{encode}, enkripsi, dan serialisasi satu nilai. Dekripsi mencakup deserialisasi dan validasi, dekripsi, serta \textit{decode} saldo di level $L-2$.
+  \item \textbf{Evaluasi server}: diukur di dalam proses, tanpa HTTP dan akses berkas. Lattigo menggabungkan perkalian dan \textit{relinearization} dalam \texttt{MulRelinNew}. Untuk pengukuran, keduanya dipisah dengan \texttt{MulNew} dan \texttt{RelinearizeNew}. Baris \texttt{Add} mencakup penurunan level saldo nominal segar. Baris \texttt{Transact} lengkap mencakup enkripsi operan katalog, tagihan, pengurangan dari saldo, dan serialisasi hasil.
+  \item \textbf{\textit{End-to-end}}: dari enkripsi di klien sampai dekripsi hasil, termasuk HTTP, validasi, evaluasi, dan penulisan atomik ke disk. Setiap putaran \texttt{Transact} memakai akun baru agar ukuran riwayat yang ditulis ulang tetap sama.
+\end{itemize}
+
+\textit{Relinearization} adalah operasi server termahal, sekitar 20 kali \texttt{Mult}, karena melibatkan \textit{key switching} dengan $\rk$. Satu tagihan menjalankannya dua kali. Enkripsi tiga operan katalog dengan $\pk$ menghabiskan sekitar sepertiga waktu \texttt{Transact} di server. Waktu \textit{end-to-end} jauh lebih besar dari evaluasi server, karena didominasi oleh enkripsi dan dekripsi di klien, penyandian Base64 dan JSON untuk \textit{ciphertext} ratusan KiB, serta penulisan berkas. Profil \texttt{besar} kira-kira dua kali lebih lambat dari \texttt{kecil} pada hampir semua operasi, sesuai dengan $N$ yang dua kali lipat.
 
 \section{Ukuran Artefak}
 \label{sec:ukuran}
+Ukuran diukur pada data hasil serialisasi yang dikirim atau disimpan, bukan pada objek di memori.
+
 \begin{table}[H]
   \centering
   \caption{Ukuran artefak hasil serialisasi (KiB)}
   \label{tab:ukuran}
   \begin{tabular}{lcccc}
     \toprule
-     & \multicolumn{2}{c}{\textbf{Profil \isi{A}}} & \multicolumn{2}{c}{\textbf{Profil \isi{B}}} \\
+     & \multicolumn{2}{c}{\textbf{Profil \texttt{kecil}}} & \multicolumn{2}{c}{\textbf{Profil \texttt{besar}}} \\
     \cmidrule(lr){2-3}\cmidrule(lr){4-5}
     \textbf{Artefak} & Biner & Base64 & Biner & Base64 \\
     \midrule
-    Parameter & \nilai & \nilai & \nilai & \nilai \\
-    $\sk$ & \nilai & -- & \nilai & -- \\
-    $\pk$ & \nilai & \nilai & \nilai & \nilai \\
-    $\rk$ & \nilai & \nilai & \nilai & \nilai \\
-    \textit{Ciphertext} saldo & \nilai & \nilai & \nilai & \nilai \\
-    \textit{Ciphertext} transaksi & \nilai & \nilai & \nilai & \nilai \\
+    Parameter & 0,25 & 0,34 & 0,27 & 0,36 \\
+    $\sk$ & 320,05 & 426,74 & 640,05 & 853,41 \\
+    $\pk$ & 640,12 & 853,49 & 1.280,12 & 1.706,82 \\
+    $\rk$ & 2.560,52 & 3.414,02 & 5.120,52 & 6.827,36 \\
+    \textit{Ciphertext} saldo awal (level 3) & 512,36 & 683,14 & 1.024,36 & 1.365,81 \\
+    \textit{Ciphertext} saldo setelah transaksi (level 1) & 256,33 & 341,77 & 512,33 & 683,10 \\
+    \textit{Ciphertext} kuantitas / \textit{metadata} (level 3) & 512,36 & 683,14 & 1.024,36 & 1.365,81 \\
+    \textit{Ciphertext} tagihan (level 1) & 256,33 & 341,77 & 512,33 & 683,10 \\
+    Berkas ekspor kunci (JSON) & -- & 4.694,67 & -- & 9.388,02 \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+Ukuran \textit{ciphertext} sebanding dengan $N$ dan jumlah prima yang tersisa: $2 \times N \times (\ell + 1) \times 8$ \textit{byte} di level $\ell$. Karena itu \textit{ciphertext} tagihan dan saldo setelah transaksi (level 1, dua prima) berukuran separuh \textit{ciphertext} segar (level 3, empat prima). $\rk$ adalah artefak terbesar karena berisi beberapa \textit{ciphertext} \textit{key switching} pada modulus $QP$. Base64 menambah tepat sepertiga ukuran. Satu permintaan \texttt{Transact} pada profil \texttt{kecil} membawa dua \textit{ciphertext} segar (sekitar 1,3 MiB Base64), dan responsnya dua \textit{ciphertext} level 1 (sekitar 0,7 MiB).
 
 \section{Akurasi Numerik}
 \label{sec:akurasi}
@@ -169,68 +330,86 @@ Dengan $y$ nilai acuan dan $\hat{y}$ hasil dekripsi:
   e_{\text{rel}} = \frac{|\hat{y} - y|}{|y|} \quad (y \neq 0).
   \label{eq:galat}
 \end{equation}
-Saat $y = 0$, galat relatif dinyatakan tidak terdefinisi. Acuan dihitung dengan \isi{aritmetika desimal/rasional presisi tinggi, misalnya \texttt{math/big.Rat}}.
+Saat $y = 0$, galat relatif dinyatakan tidak terdefinisi. Acuan dihitung dengan bilangan rasional eksak (\texttt{math/big.Rat}). Nominal desimal dibaca langsung dari string, dan faktor diskon dibaca dari bentuk desimal terpendeknya, sehingga 0,1 tepat bernilai $1/10$. Selisihnya juga dihitung secara rasional dari nilai \texttt{float64} hasil dekripsi, sehingga galat yang terukur adalah galat CKKS dan bukan galat pembulatan acuan.
 
-\isi{Untuk tiap profil, lima rangkaian transaksi berurutan (kombinasi \textit{top up}, transaksi tanpa diskon, transaksi dengan diskon). Galat dicatat pada setiap perubahan saldo.}
+Untuk tiap profil dijalankan lima rangkaian transaksi berurutan, masing-masing pada akun baru yang dimulai dari \texttt{Activate} dengan saldo nol. Kelima rangkaian sama untuk kedua profil:
+\begin{itemize}
+  \item \textbf{R1 dasar} (5 operasi): topup 100.000; beli tanpa diskon, dengan diskon 10\%; topup 50.000,50; beli dengan potongan 500.
+  \item \textbf{R2 nominal desimal} (6 operasi): topup 0,01, 12.345,67, dan 999,99 diselingi pembelian dengan diskon kombinasi, tanpa diskon, dan 10\%.
+  \item \textbf{R3 panjang} (20 operasi): sepuluh pasang topup 25.000 dan pembelian yang bergiliran melalui semua produk, semua diskon, dan kuantitas 1--5.
+  \item \textbf{R4 saldo negatif} (4 operasi): topup 5.000; pembelian 45.000 yang membuat saldo negatif; topup 40.000,25; pembelian dengan diskon kombinasi.
+  \item \textbf{R5 kuantitas besar} (5 operasi): topup 1.000.000; pembelian kuantitas 50, 100, dan 25 dengan tiap jenis diskon; topup 0,5.
+\end{itemize}
+Galat dicatat pada setiap perubahan saldo, ditambah setiap tagihan dan saldo nol setelah \texttt{Activate}. Seluruh data per langkah ada di \texttt{bench-results/sequences.csv}.
 
 \begin{table}[H]
   \centering
-  \caption{Ringkasan galat per rangkaian}
+  \caption{Ringkasan galat per rangkaian (saldo dan tagihan)}
   \label{tab:galat}
   \small
   \begin{tabular}{cccccc}
     \toprule
     \textbf{Profil} & \textbf{Rangkaian} & \textbf{Jumlah operasi} & \textbf{Maks $e_{\text{abs}}$} & \textbf{Maks $e_{\text{rel}}$} & \textbf{Rata-rata $e_{\text{abs}}$} \\
     \midrule
-    \isi{A} & 1 & \nilai & \nilai & \nilai & \nilai \\
-     & 2 & \nilai & \nilai & \nilai & \nilai \\
-     & 3 & \nilai & \nilai & \nilai & \nilai \\
-     & 4 & \nilai & \nilai & \nilai & \nilai \\
-     & 5 & \nilai & \nilai & \nilai & \nilai \\
+    \texttt{kecil} & R1 & @@Q:kecil:1:ops@@ & @@Q:kecil:1:maxabs@@ & @@Q:kecil:1:maxrel@@ & @@Q:kecil:1:meanabs@@ \\
+     & R2 & @@Q:kecil:2:ops@@ & @@Q:kecil:2:maxabs@@ & @@Q:kecil:2:maxrel@@ & @@Q:kecil:2:meanabs@@ \\
+     & R3 & @@Q:kecil:3:ops@@ & @@Q:kecil:3:maxabs@@ & @@Q:kecil:3:maxrel@@ & @@Q:kecil:3:meanabs@@ \\
+     & R4 & @@Q:kecil:4:ops@@ & @@Q:kecil:4:maxabs@@ & @@Q:kecil:4:maxrel@@ & @@Q:kecil:4:meanabs@@ \\
+     & R5 & @@Q:kecil:5:ops@@ & @@Q:kecil:5:maxabs@@ & @@Q:kecil:5:maxrel@@ & @@Q:kecil:5:meanabs@@ \\
     \midrule
-    \isi{B} & 1 & \nilai & \nilai & \nilai & \nilai \\
-     & 2 & \nilai & \nilai & \nilai & \nilai \\
-     & 3 & \nilai & \nilai & \nilai & \nilai \\
-     & 4 & \nilai & \nilai & \nilai & \nilai \\
-     & 5 & \nilai & \nilai & \nilai & \nilai \\
+    \texttt{besar} & R1 & @@Q:besar:1:ops@@ & @@Q:besar:1:maxabs@@ & @@Q:besar:1:maxrel@@ & @@Q:besar:1:meanabs@@ \\
+     & R2 & @@Q:besar:2:ops@@ & @@Q:besar:2:maxabs@@ & @@Q:besar:2:maxrel@@ & @@Q:besar:2:meanabs@@ \\
+     & R3 & @@Q:besar:3:ops@@ & @@Q:besar:3:maxabs@@ & @@Q:besar:3:maxrel@@ & @@Q:besar:3:meanabs@@ \\
+     & R4 & @@Q:besar:4:ops@@ & @@Q:besar:4:maxabs@@ & @@Q:besar:4:maxrel@@ & @@Q:besar:4:meanabs@@ \\
+     & R5 & @@Q:besar:5:ops@@ & @@Q:besar:5:maxabs@@ & @@Q:besar:5:maxrel@@ & @@Q:besar:5:meanabs@@ \\
     \bottomrule
   \end{tabular}
 \end{table}
-\isi{Grafik galat terhadap urutan operasi (opsional).}
+
+Semua galat berada jauh di bawah toleransi Rp0,01. Profil \texttt{besar}, dengan skala $2^{45}$, sekitar satu orde besaran lebih teliti dari \texttt{kecil} ($2^{40}$). Galat terbesar muncul di R5, karena galat perkalian CKKS tumbuh sebanding dengan besarnya hasil, dan tagihan R5 adalah yang terbesar. Galat \textit{top up} saja tetap di orde $10^{-10}$ (U04), sehingga hampir seluruh galat saldo berasal dari tagihan yang dikurangkan. Galat juga tidak menumpuk secara berarti di sepanjang R3 yang berisi 20 operasi, karena saldo tidak pernah dikalikan.
+
+Galat relatif tagihan pada profil \texttt{kecil} sekitar $10^{-9}$. Dengan toleransi 0,01, tagihan sampai sekitar beberapa juta rupiah masih aman, tetapi pada belasan juta rupiah galatnya dapat mendekati atau melampaui 0,01. Untuk nominal sebesar itu profil \texttt{besar} lebih tepat.
 
 % ---------------------------------------------------------------
 \section{Analisis}
 \label{sec:analisis}
 
 \subsection{Pengaruh Parameter terhadap Presisi, Latensi, Ukuran, dan Keamanan}
-\isi{Derajat polinomial, rantai modulus, dan skala; kaitkan dengan rekomendasi keamanan RLWE.}
+Derajat polinomial $N$ menentukan keamanan, jumlah slot, dan biaya. Dengan rantai modulus yang sama panjangnya, menggandakan $N$ dari $2^{13}$ ke $2^{14}$ menggandakan ukuran kunci dan \textit{ciphertext} (\cref{tab:ukuran}) dan kira-kira menggandakan waktu tiap operasi (\cref{tab:performa}). Imbalannya adalah batas $\log_2(QP)$ yang jauh lebih longgar: 438 bit untuk 128 bit keamanan, dibanding 218 bit pada $N = 2^{13}$ \cite{he-standard}. Ruang ini dipakai profil \texttt{besar} untuk skala $2^{45}$, yang memberi sekitar satu orde besaran presisi lebih (\cref{tab:galat}), dan masih menyisakan keamanan di atas 192 bit.
+
+Jumlah prima pada rantai $Q$ menentukan kedalaman perkalian. Empat prima memberi tiga perkalian (U07), cukup untuk tagihan dengan kedalaman dua. Menambah prima akan menambah kedalaman, tetapi juga menambah $\log_2(QP)$. Pada $N = 2^{13}$ hal itu sudah tidak mungkin tanpa jatuh di bawah 128 bit, karena profil \texttt{kecil} memakai 215 dari batas 218. Skala $\Delta$ menentukan presisi pecahan, sedangkan selisih bit antara $q_0$ (atau $q_0 q_1$ di level akhir) dan $\Delta$ menentukan besar bagian bulat yang dapat ditampung.
 
 \subsection{Kerahasiaan terhadap Server dan \textit{Metadata} yang Terlihat}
-\isi{Mengapa server dengan $\pk$, $\rk$, dan \textit{ciphertext} saja tidak dapat membaca nilai. Informasi yang tetap terlihat (ID pengguna, ID produk, kode diskon, harga dasar, jumlah dan waktu transaksi, ukuran pesan) dan kesimpulan yang dapat ditarik darinya, misalnya menebak total tagihan dari harga produk dan pola transaksi.}
+Server hanya memegang parameter, $\pk$, $\rk$, dan \textit{ciphertext}. Membaca isi \textit{ciphertext} tanpa $\sk$ setara dengan memecahkan RLWE pada parameter yang dipilih, yang diyakini sulit pada tingkat keamanan 128 bit ke atas. $\pk$ dan $\rk$ juga berbentuk sampel RLWE, sehingga tidak membocorkan $\sk$. Server dapat menghitung tagihan dan saldo baru karena sifat homomorfik, tetapi hasil hitungannya tetap terenkripsi.
+
+Meski begitu, server tetap mengetahui banyak hal: ID pengguna, kapan dan seberapa sering pengguna bertransaksi, produk dan diskon yang dibeli (dikirim terbuka agar harga dapat dipilih), harga dasar dan aturan diskon dari katalog, serta ukuran pesan. Dari ini dapat ditarik kesimpulan yang cukup kuat. Server tahu bahwa tagihan sebuah transaksi adalah $p \cdot q \cdot (1-d) - k$ dengan $p$, $d$, dan $k$ diketahui, sehingga hanya kuantitas yang tersembunyi. Untuk produk yang biasanya dibeli satu buah, tagihannya praktis dapat ditebak. Jumlah topup tidak terlihat, tetapi frekuensinya terlihat. Saldo awal juga tidak dapat diperiksa server: server menerima apa pun yang dikirim sebagai $\Enc(0)$. Pengguna yang mengirim enkripsi nilai lain hanya merugikan konsistensi datanya sendiri, karena server tidak pernah memakai nilai saldo untuk keputusan apa pun.
 
 \subsection{Risiko Kebocoran Kunci dan Parameter Tidak Aman}
-\isi{Kebocoran $\sk$, pengiriman konteks yang memuat $\sk$, parameter di luar rekomendasi pustaka.}
+Seluruh kerahasiaan bergantung pada $\sk$. Siapa pun yang memperoleh berkas \texttt{var/client/<id>.json} atau berkas ekspor kunci dapat membaca seluruh saldo dan riwayat akun itu, termasuk riwayat lama yang tersimpan di server. Kunci tidak dapat dirotasi tanpa membuat akun baru, karena semua \textit{ciphertext} lama terikat ke kunci tersebut. Berkas kunci disimpan dengan izin 0600, tetapi tidak dienkripsi dengan kata sandi. Rancangan sengaja tidak pernah mengirim konteks yang memuat $\sk$: \texttt{Activate} hanya membawa parameter, $\pk$, dan $\rk$, dan struktur JSON-nya tidak memiliki bidang untuk $\sk$.
+
+Parameter dipilih oleh klien dan diterima server. Server memeriksa kelayakan evaluasi (minimal tiga prima $Q$, ada modulus $P$, satu level per \textit{rescaling}) serta membatasi ukurannya, tetapi tidak menolak parameter yang tidak aman secara kriptografis, misalnya $N$ kecil dengan $\log_2(QP)$ besar. Klien bawaan hanya memakai dua profil dari \texttt{configs/profiles.json} yang sudah diperiksa terhadap \cite{he-standard}. Klien lain yang memilih parameter lemah hanya melemahkan kerahasiaan datanya sendiri.
 
 \subsection{Keterbatasan Aproksimasi}
-\isi{Nilai uang dan pemulihan ID numerik; mengapa alur ini tidak menjamin kecukupan saldo sebelum transaksi.}
+CKKS menghasilkan aproksimasi, sehingga nilai uang tidak pernah tepat sama dengan acuan. Galat yang terukur ($\le 5 \times 10^{-4}$) jauh di bawah satu sen, dan nilai ditampilkan dengan pembulatan ke rupiah terdekat tanpa mengubah nilai tersimpan. Galat tumbuh sebanding dengan besarnya nilai, sehingga ada batas nominal praktis untuk tiap profil (\cref{sec:akurasi}). ID produk, ID diskon, dan kuantitas dalam \textit{metadata} dipulihkan dengan pembulatan ke bilangan bulat terdekat. Pemulihan ini aman karena galatnya sekitar $10^{-9}$, sedangkan jarak antarbilangan bulat adalah 1. Penyimpangan di atas 0,01 ditolak sebagai tanda \textit{ciphertext} yang rusak atau salah kunci.
+
+Alur ini tidak menjamin kecukupan saldo sebelum transaksi. Perbandingan $s \ge t$ bukan operasi aritmetika yang tersedia langsung pada CKKS. Fungsi tanda hanya dapat didekati dengan polinomial berderajat tinggi, yang membutuhkan kedalaman jauh melebihi tiga level yang tersedia. Server karena itu selalu mengurangkan tagihan, dan hanya klien yang mengetahui saldo menjadi negatif (U06).
 
 \subsection{Kerahasiaan dan Integritas}
-\isi{CKKS tidak memberi integritas: server dapat mengubah atau mengganti \textit{ciphertext} tanpa terdeteksi. Kaitkan dengan U08 dan U09.}
+CKKS memberi kerahasiaan, bukan integritas. Server yang tidak jujur dapat mengganti \textit{ciphertext} saldo dengan enkripsi nilai lain menggunakan $\pk$, mengembalikan saldo lama, menambahkan \textit{ciphertext} acak, atau menghitung tagihan dengan harga yang berbeda dari katalog, dan klien tidak memiliki cara untuk membedakannya dari hasil yang sah. U08 menunjukkan bahwa satu bit yang diubah lolos validasi format dan merusak saldo. U09 menunjukkan bahwa $\rk$ yang salah tidak menimbulkan galat. Dalam model \textit{honest-but-curious} hal ini dapat diterima karena server diasumsikan menjalankan prosedur dengan benar. Untuk model penyerang aktif dibutuhkan MAC atau tanda tangan atas \textit{ciphertext} dan respons, atau \textit{verifiable computation}.
 
 \subsection{\textit{Replay} dan \textit{Rollback}}
-\isi{Kemampuan rancangan saat ini; informasi tambahan yang dibutuhkan (ID permintaan, nomor urut, status tepercaya di klien).}
+Rancangan saat ini tidak melindungi dari keduanya. Permintaan \texttt{Topup} atau \texttt{Transact} yang dikirim ulang, misalnya oleh penyerang di jaringan atau oleh klien yang mengulang setelah \textit{timeout}, diproses lagi sebagai transaksi baru, karena tidak ada ID permintaan atau nomor urut. Server juga dapat mengembalikan saldo dan riwayat ke keadaan lama (\textit{rollback}), dan klien akan menerimanya karena tidak menyimpan keadaan terakhir yang dipercaya. Perlindungannya membutuhkan ID permintaan unik yang ditolak bila berulang, nomor urut per akun yang naik monoton, dan status tepercaya di klien, misalnya nomor transaksi terakhir dan \textit{hash} \textit{ciphertext} saldo terakhir, yang dibandingkan pada setiap respons.
 
 % ---------------------------------------------------------------
 \section{Bonus}
 \label{sec:bonus}
-% Hapus subbagian yang tidak dikerjakan.
 
 \subsection{Evaluasi Tagihan dengan SIMD \textit{Batching}}
-\isi{\textit{Endpoint} tambahan, jumlah elemen, urutan slot, aturan \textit{padding}, penanganan \textit{batch} melebihi kapasitas. Uji 2 dan 8 tagihan dengan diskon berbeda per slot.}
+\textit{Endpoint} tambahan \texttt{POST /transact/batch} menerima daftar item $\{(p_{id}, d_{id})\}$ dan \textbf{satu} \textit{ciphertext} kuantitas. Slot ke-$i$ milik item ke-$i$. Server menyusun vektor harga, $1-d$, dan $k$ dengan urutan slot yang sama, lalu menjalankan evaluasi tagihan yang sama persis dengan \cref{alg:transact}. Hasilnya satu \textit{ciphertext} dengan slot ke-$i$ berisi tagihan item ke-$i$. Slot sisa diisi nol pada ketiga vektor katalog, sehingga terdekripsi mendekati nol. Jumlah item 1 sampai jumlah slot (4096 pada \texttt{kecil}, 8192 pada \texttt{besar}). \textit{Batch} yang lebih besar ditolak dengan 400 dan tidak dipecah otomatis. \textit{Endpoint} ini hanya membaca akun: saldo dan riwayat tidak berubah.
 
 \begin{table}[H]
   \centering
-  \caption{Perbandingan \textit{batch} SIMD dan pemrosesan satu per satu}
+  \caption{Perbandingan \textit{batch} SIMD dan pemrosesan satu per satu (profil \texttt{kecil})}
   \label{tab:simd}
   \begin{tabular}{lcccc}
     \toprule
@@ -238,16 +417,18 @@ Saat $y = 0$, galat relatif dinyatakan tidak terdefinisi. Acuan dihitung dengan 
     \cmidrule(lr){2-3}\cmidrule(lr){4-5}
     \textbf{Metrik} & SIMD & Satu per satu & SIMD & Satu per satu \\
     \midrule
-    Waktu evaluasi (ms) & \nilai & \nilai & \nilai & \nilai \\
-    Waktu \textit{end-to-end} (ms) & \nilai & \nilai & \nilai & \nilai \\
-    Ukuran data (KiB) & \nilai & \nilai & \nilai & \nilai \\
-    Maks $e_{\text{abs}}$ & \nilai & \nilai & \nilai & \nilai \\
+    Waktu evaluasi (ms) & @@S:kecil:2:simd:server@@ & @@S:kecil:2:satu_per_satu:server@@ & @@S:kecil:8:simd:server@@ & @@S:kecil:8:satu_per_satu:server@@ \\
+    Waktu \textit{end-to-end} (ms) & @@S:kecil:2:simd:e2e@@ & @@S:kecil:2:satu_per_satu:e2e@@ & @@S:kecil:8:simd:e2e@@ & @@S:kecil:8:satu_per_satu:e2e@@ \\
+    Ukuran \textit{ciphertext} (KiB) & @@S:kecil:2:simd:kib@@ & @@S:kecil:2:satu_per_satu:kib@@ & @@S:kecil:8:simd:kib@@ & @@S:kecil:8:satu_per_satu:kib@@ \\
+    Maks $e_{\text{abs}}$ & @@S:kecil:2:simd:err@@ & @@S:kecil:2:satu_per_satu:err@@ & @@S:kecil:8:simd:err@@ & @@S:kecil:8:satu_per_satu:err@@ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+Tiap \textit{batch} bergiliran melalui ketiga produk dan keempat jenis diskon, sehingga slot yang bersebelahan memakai diskon berbeda. Waktu evaluasi \textit{batch} hampir tidak bergantung pada jumlah item, karena satu perkalian \textit{ciphertext} memproses semua slot sekaligus. Sebaliknya, cara satu per satu tumbuh linear. Pada profil \texttt{besar} polanya sama: evaluasi @@S:besar:8:simd:server@@ ms untuk 8 tagihan SIMD berbanding @@S:besar:8:satu_per_satu:server@@ ms satu per satu. \textit{Batch} penuh 4096 tagihan pada profil \texttt{kecil} hanya membutuhkan @@T:kecil:server_batch_full:median@@ ms. Ukuran data \textit{batch} tetap satu \textit{ciphertext} kuantitas dan satu \textit{ciphertext} tagihan berapa pun jumlah itemnya. Cara satu per satu mengirim dua \textit{ciphertext} segar dan menerima dua \textit{ciphertext} level 1 untuk setiap tagihan. Waktu \textit{end-to-end} satu per satu juga mencakup penyimpanan saldo dan riwayat untuk setiap transaksi, yang tidak dilakukan \textit{batch}. Galat kedua cara sebanding dan jauh di bawah toleransi, karena setiap slot menjalani operasi yang sama. Kebenaran \textit{batch} juga diuji di \texttt{cmd/server}: setiap slot sama dengan tagihan yang dihitung satu per satu, dan \textit{batch} kosong, melebihi kapasitas, atau berisi produk tak dikenal ditolak.
+
 \subsection{Dokumentasi API}
-\isi{Tautan: \apidoc. Kakas yang dipakai (misalnya OpenAPI + Redoc di GitHub Pages).}
+Dokumentasi API dihasilkan dari anotasi di kode server oleh \texttt{scripts/docs.sh}: swag membentuk spesifikasi OpenAPI dan halaman Swagger UI, sedangkan doc2go membentuk dokumentasi paket Go. Hasilnya berupa HTML statis. Tautan: \apidoc.
 
 \subsection{Video Demo}
-\isi{Tautan: \video.}
+Tautan: \video.

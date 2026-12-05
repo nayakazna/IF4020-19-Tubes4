@@ -3,13 +3,23 @@
 
 \section{Kesimpulan}
 \label{sec:kesimpulan}
-\isi{Ringkas pencapaian tiap tujuan pada \cref{sec:tujuan}, hasil galat dan performa utama, serta batasan keamanan yang tersisa.}
+Kelima tujuan pada \cref{sec:tujuan} tercapai dengan catatan berikut.
+\begin{enumerate}
+  \item Aplikasi toko daring menyediakan lima layanan wajib (\texttt{Activate}, \texttt{CheckBalance}, \texttt{Topup}, \texttt{Transact}, \texttt{GetTransact}) ditambah \textit{endpoint} SIMD melalui HTTP REST API. Saldo, nominal, kuantitas, tagihan, dan \textit{metadata} hanya pernah berada di server dalam bentuk \textit{ciphertext} CKKS.
+  \item Kunci dibangkitkan dan disimpan di layanan lokal klien. Server hanya menerima parameter, $\pk$, dan $\rk$, dan tidak memiliki jalur kode untuk mendekripsi. Ekspor dan impor kunci memulihkan akun di perangkat baru tanpa pembangkitan kunci ulang (U02).
+  \item Tagihan $t = (p \times q \times (1-d)) - k$ dihitung dengan dua perkalian \textit{ciphertext} $\times$ \textit{ciphertext}, masing-masing diikuti \textit{relinearization} dan \textit{rescaling}, tanpa \textit{bootstrapping}. Dengan mengenkripsi setiap pengali pada skala prima yang akan membaginya, skala kembali tepat ke $\Delta$ dan saldo tidak pernah bertambah kedalaman perkaliannya.
+  \item GUI menampilkan hasil dekripsi mentah berdampingan dengan pratinjau Base64 \textit{ciphertext} dan isi lalu lintas ke server, serta menyediakan ekspor/impor kunci dan peringatan saldo kurang.
+  \item Pada dua profil (\texttt{kecil}, $N=2^{13}$, 128 bit; \texttt{besar}, $N=2^{14}$, $\ge 192$ bit), seluruh skenario U01--U10 lulus. Galat absolut terbesar pada lima rangkaian transaksi tetap di bawah toleransi Rp0,01 dengan selisih beberapa orde besaran (\cref{sec:akurasi}). Profil \texttt{besar} kira-kira dua kali lebih lambat dan dua kali lebih besar daripada \texttt{kecil} (\cref{sec:performa} dan \cref{sec:ukuran}).
+\end{enumerate}
+
+Batasan keamanan yang tersisa bersifat mendasar bagi rancangan ini. CKKS tidak memberi integritas: \textit{ciphertext} yang diubah dan $\rk$ dari pasangan lain diterima tanpa galat dan menghasilkan nilai rusak (U08, U09). ID produk, ID diskon, jumlah transaksi, dan waktu tetap terlihat oleh server, sehingga tagihan dapat ditebak dari katalog terbuka bila kuantitas diketahui atau dapat diduga. Server juga tidak dapat memeriksa kecukupan saldo, sehingga saldo boleh menjadi negatif dan hanya klien yang mengetahuinya (U06).
 
 \section{Saran Pengembangan (\textit{Future Works})}
 \label{sec:saran}
 \begin{itemize}
-  \item \isi{Integritas: tanda tangan atau MAC pada respons server, atau \textit{verifiable computation}.}
-  \item \isi{Perlindungan \textit{replay}/\textit{rollback}: nomor urut dan status tepercaya di klien.}
-  \item \isi{Pemeriksaan kecukupan saldo secara homomorfik (perbandingan aproksimasi polinomial).}
-  \item \isi{Lainnya.}
+  \item \textbf{Integritas.} Menambahkan autentikasi pengguna dan tanda tangan atau MAC pada respons server, atau memakai \textit{verifiable computation}, agar klien dapat mendeteksi \textit{ciphertext} yang diganti atau dihitung dengan kunci yang salah.
+  \item \textbf{Perlindungan \textit{replay} dan \textit{rollback}.} Menambahkan ID permintaan unik, nomor urut per akun, dan status tepercaya di klien (misalnya \textit{hash} saldo dan nomor transaksi terakhir) untuk menolak permintaan ganda dan mendeteksi server yang mengembalikan saldo lama.
+  \item \textbf{Pemeriksaan kecukupan saldo.} Mengevaluasi perbandingan secara homomorfik dengan aproksimasi polinomial fungsi tanda, atau memakai protokol interaktif dengan klien, agar transaksi yang membuat saldo negatif dapat ditolak sebelum dicatat.
+  \item \textbf{Menyembunyikan \textit{metadata}.} Mengenkripsi ID produk dan diskon lalu memilih harga dari katalog secara homomorfik (misalnya perkalian dengan vektor \textit{one-hot} terenkripsi dalam slot SIMD), sehingga server tidak lagi mengetahui produk yang dibeli.
+  \item \textbf{Efisiensi.} Memakai SIMD untuk riwayat dan tagihan berbatch secara lebih luas, serta mengompresi atau menggunakan kunci publik berbasis \textit{seed} untuk mengurangi ukuran $\rk$ dan $\pk$ yang dikirim saat aktivasi.
 \end{itemize}

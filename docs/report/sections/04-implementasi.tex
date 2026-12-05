@@ -12,18 +12,20 @@
     \textbf{Komponen} & \textbf{Teknologi} \\
     \midrule
     Pustaka CKKS & Lattigo v6.2.0 \cite{lattigo} (\url{https://pkg.go.dev/github.com/tuneinsight/lattigo/v6}) \\
-    Bahasa server dan klien & Go \isi{versi} \\
-    GUI web & Svelte + Vite \isi{versi} \\
-    Penyimpanan & \isi{berkas JSON atomik / SQLite} \\
+    Bahasa server dan klien & Go 1.27, hanya pustaka standar selain Lattigo (\texttt{net/http}, \texttt{encoding/json}) \\
+    GUI web & Svelte 5.59, TypeScript 6.0, Vite 8.4 \\
+    Penyimpanan & Berkas JSON per akun dengan penulisan atomik, ditambah berkas biner $\pk$ dan $\rk$ \\
+    Pengujian & \texttt{go test} (unit dan \textit{end-to-end}), program \textit{benchmark} \texttt{tests/bench} \\
+    Dokumentasi API & swag (OpenAPI dari anotasi kode) dan doc2go, lewat \texttt{scripts/docs.sh} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\isi{Alasan memilih Lattigo: Go murni, NTT dan RNS bawaan, API serialisasi biner, pemeriksaan parameter keamanan bawaan.}
+Lattigo dipilih karena beberapa alasan. Pustaka ini ditulis dalam Go murni, sehingga server dan klien dapat dibangun sebagai satu \textit{binary} tanpa kompilator C++ atau \textit{binding} lintas bahasa. Lattigo sudah menyediakan representasi RNS dan NTT bawaan, \textit{key switching} dengan modulus khusus $P$, serta API serialisasi biner (\texttt{MarshalBinary}/\texttt{UnmarshalBinary}) untuk parameter, kunci, dan \textit{ciphertext}. API evaluatornya juga memisahkan \texttt{MulRelin} dan \texttt{Rescale}, sehingga level dan skala dapat dikendalikan secara eksplisit seperti yang dibutuhkan \cref{alg:transact}. Bahasa yang sama di klien dan server juga membuat kode enkripsi, validasi, dan evaluasi dapat dibagi lewat satu paket \texttt{internal/he}.
 
 \section{Profil Parameter CKKS}
 \label{sec:profil}
-Konfigurasi parameter dipisahkan dari logika aplikasi dalam \texttt{configs/profiles.json}.
+Konfigurasi parameter dipisahkan dari logika aplikasi dalam \texttt{configs/profiles.json}. Profil dipilih saat akun dibuat, dan parameternya disimpan bersama akun di kedua sisi.
 
 \begin{table}[H]
   \centering
@@ -31,21 +33,24 @@ Konfigurasi parameter dipisahkan dari logika aplikasi dalam \texttt{configs/prof
   \label{tab:profil}
   \begin{tabular}{lcc}
     \toprule
-    \textbf{Parameter} & \textbf{Profil \isi{A}} & \textbf{Profil \isi{B}} \\
+    \textbf{Parameter} & \textbf{Profil \texttt{kecil}} & \textbf{Profil \texttt{besar}} \\
     \midrule
-    $\log_2 N$ & \nilai & \nilai \\
-    Jumlah slot ($N/2$) & \nilai & \nilai \\
-    \texttt{LogQ} (rantai modulus) & \nilai & \nilai \\
-    \texttt{LogP} & \nilai & \nilai \\
-    $\log_2(QP)$ total & \nilai & \nilai \\
-    Faktor skala $\log_2\Delta$ & \nilai & \nilai \\
-    Level maksimum & \nilai & \nilai \\
-    Tingkat keamanan & \isi{} & \isi{} \\
+    $\log_2 N$ & 13 & 14 \\
+    Jumlah slot ($N/2$) & 4096 & 8192 \\
+    \texttt{LogQ} (rantai modulus) & [50, 40, 40, 40] & [60, 45, 45, 45] \\
+    \texttt{LogP} & [45] & [60] \\
+    $\log_2(QP)$ total & 215 & 255 \\
+    Faktor skala $\log_2\Delta$ & 40 & 45 \\
+    Level maksimum & 3 & 3 \\
+    Rahasia dan galat & \multicolumn{2}{c}{ternari seragam; Gaussian $\sigma = 3{,}2$} \\
+    Tingkat keamanan & $\geq 128$ bit & $\geq 192$ bit \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\isi{Alasan pemilihan nilai, bukti bahwa keduanya mendukung dua perkalian beruntun tanpa \textit{bootstrapping}, dan kesesuaian dengan batas keamanan 128 bit.}
+Tingkat keamanan dibaca dari tabel \textit{Homomorphic Encryption Standard} \cite{he-standard} untuk rahasia ternari. Pada $N = 2^{13}$, batas $\log_2(QP)$ untuk 128 bit klasik adalah 218, dan profil \texttt{kecil} memakai 215. Pada $N = 2^{14}$, batas untuk 128 bit adalah 438 dan untuk 192 bit adalah 305, sementara profil \texttt{besar} memakai 255. Profil \texttt{kecil} adalah pilihan paling hemat yang masih memenuhi 128 bit. Profil \texttt{besar} menggandakan $N$ untuk menaikkan skala ke $2^{45}$ (lebih presisi) dan memberi ruang keamanan lebih, dengan biaya waktu dan ukuran sekitar dua kali.
+
+Kedua profil memiliki empat prima pada rantai $Q$, yaitu level maksimum $L = 3$. Tagihan membutuhkan dua perkalian beruntun, masing-masing menghabiskan satu level, sehingga tagihan selesai di level 1 tanpa \textit{bootstrapping}. Prima $q_1, q_2, q_3$ berukuran sama dengan $\Delta$ agar \textit{rescaling} mengembalikan skala ke $\Delta$. Prima dasar $q_0$ lebih besar 10 sampai 15 bit dari $\Delta$ untuk menampung bagian bulat nilai. Karena \textit{ciphertext} berhenti di level 1, ruang untuk bagian bulat adalah $q_0 q_1 / \Delta \approx 2^{50}$ pada \texttt{kecil}, jauh di atas nominal uang yang dipakai. Server menolak parameter dengan kurang dari tiga prima $Q$, tanpa modulus khusus $P$, atau dengan skala yang menghabiskan lebih dari satu level per \textit{rescaling}. Bahwa perkalian keempat memang ditolak pustaka diperlihatkan U07 (\cref{sec:u06-u10}).
 
 \section{Pemetaan Operasi ke API Pustaka}
 \label{sec:pemetaan-api}
@@ -56,42 +61,66 @@ Konfigurasi parameter dipisahkan dari logika aplikasi dalam \texttt{configs/prof
   \small
   \begin{tabularx}{\textwidth}{lL}
     \toprule
-    \textbf{Notasi} & \textbf{API Lattigo} \\
+    \textbf{Notasi} & \textbf{API Lattigo dan fungsi pembungkus} \\
     \midrule
-    Pembangkitan kunci & \isi{\texttt{rlwe.NewKeyGenerator}, \texttt{GenSecretKeyNew}, \texttt{GenPublicKeyNew}, \texttt{GenRelinearizationKeyNew}} \\
-    $\Enc_{\pk}(x)$ & \isi{\texttt{ckks.Encoder.Encode} + \texttt{rlwe.Encryptor.EncryptNew}} \\
-    $\Dec_{\sk}(c)$ & \isi{\texttt{rlwe.Decryptor.DecryptNew} + \texttt{Encoder.Decode}} \\
-    $c_1 \hadd c_2$, $c_1 \hsub c_2$ & \isi{\texttt{Evaluator.Add}, \texttt{Evaluator.Sub}} \\
-    $c_1 \hmul c_2$ & \isi{\texttt{Evaluator.MulRelinNew} + \texttt{Evaluator.Rescale}} \\
-    Penyelarasan level & \isi{\texttt{Evaluator.DropLevel}} \\
+    Pembangkitan kunci & \texttt{rlwe.NewKeyGenerator}, \texttt{GenKeyPairNew} ($\sk$, $\pk$), \texttt{GenRelinearizationKeyNew} ($\rk$); dibungkus \texttt{he.Generate} \\
+    $\Enc_{\pk}(x)$ & \texttt{ckks.NewPlaintext} pada level dan skala tertentu, \texttt{ckks.Encoder.Encode}, \texttt{rlwe.Encryptor.EncryptNew}; dibungkus \texttt{Keys.Encrypt}/\texttt{EncryptVector} \\
+    $\Dec_{\sk}(c)$ & \texttt{rlwe.Decryptor.DecryptNew}, \texttt{ckks.Encoder.Decode}; dibungkus \texttt{Keys.Decrypt}/\texttt{DecryptVector} \\
+    $c_1 \hadd c_2$, $c_1 \hsub c_2$ & \texttt{ckks.Evaluator.AddNew}, \texttt{SubNew}; dibungkus \texttt{he.Add}, \texttt{he.Sub} \\
+    $c_1 \hmul c_2$ & \texttt{ckks.Evaluator.MulRelinNew} (perkalian dan \textit{relinearization}) lalu \texttt{Rescale}; dalam \texttt{he.Evaluate} \\
+    Penyelarasan level & \texttt{ckks.Evaluator.DropLevelNew} (\textit{modulus switching} tanpa mengubah skala) \\
+    Serialisasi & \texttt{MarshalBinary}/\texttt{UnmarshalBinary} pada parameter, kunci, dan \textit{ciphertext} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\isi{Jelaskan \textit{behaviour} API: apakah \texttt{Add}/\texttt{Sub} menyamakan level otomatis, bagaimana skala setelah \texttt{Rescale} (tidak persis $\Delta$), dan cara menangani perbedaan skala.}
+\texttt{MulRelinNew} menggabungkan perkalian \textit{tensor} dan \textit{relinearization} dalam satu panggilan. Untuk pengukuran keduanya dipisah dengan \texttt{MulNew} dan \texttt{RelinearizeNew} (\cref{sec:performa}). \texttt{Rescale} membagi dengan prima teratas yang tersisa, sehingga skala hasilnya menjadi $\Delta_1 \Delta_2 / q_\ell$. Skala ini umumnya hanya mendekati $\Delta$ karena $q_\ell$ adalah prima, bukan pangkat dua. Implementasi tidak mengandalkan penyesuaian otomatis pustaka. Sebelum $\hadd$ atau $\hsub$, operand berlevel lebih tinggi diturunkan dengan \texttt{DropLevelNew}, dan pasangan dengan skala berbeda ditolak dengan galat. Perbedaan skala dicegah sejak awal dengan mengenkripsi setiap pengali pada skala $q_\ell$ dari prima yang akan membaginya (\cref{sec:level-skala}).
 
 \section{Pengelolaan Level dan Skala}
 \label{sec:level-skala}
+\Cref{tab:level-skala} mencatat level dan skala tiap tahap yang terukur langsung dari \textit{ciphertext} pada profil \texttt{kecil}. Profil \texttt{besar} identik dengan skala $2^{45}$ dan $2^{90}$ menggantikan $2^{40}$ dan $2^{80}$.
+
 \begin{table}[H]
   \centering
-  \caption{Level dan skala tiap tahap \texttt{Transact} (profil \isi{})}
+  \caption{Level dan skala tiap tahap \texttt{Transact} (profil \texttt{kecil}, $L=3$)}
   \label{tab:level-skala}
   \begin{tabular}{llcc}
     \toprule
     \textbf{Tahap} & \textbf{Ciphertext} & \textbf{Level} & $\log_2$\textbf{ skala} \\
     \midrule
-    Masukan & $c_q$, $c_p$, $c_{1-d}$ & \nilai & \nilai \\
-    Setelah perkalian 1 & $c_1$ & \nilai & \nilai \\
-    Setelah perkalian 2 & $c_2$ & \nilai & \nilai \\
-    Pengurangan $k$ & $c_t$ & \nilai & \nilai \\
-    Saldo baru & $c_{\text{saldo}}'$ & \nilai & \nilai \\
+    Masukan dari klien & $c_q$ & 3 & 40 \\
+    Dienkripsi server & $c_p$ (skala $q_3$) & 3 & 40 \\
+     & $c_{1-d}$ (skala $q_2$) & 2 & 40 \\
+     & $c_k$ & 1 & 40 \\
+    Perkalian 1 sebelum \textit{rescaling} & $c_q \hmul c_p$ & 3 & 80 \\
+    Setelah perkalian 1 & $c_1$ & 2 & 40 \\
+    Perkalian 2 sebelum \textit{rescaling} & $c_1 \hmul c_{1-d}$ & 2 & 80 \\
+    Setelah perkalian 2 & $c_2$ & 1 & 40 \\
+    Pengurangan $k$ & $c_t$ & 1 & 40 \\
+    Saldo baru & $c_{\text{saldo}}'$ & 1 & 40 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\isi{Kutipan kode evaluator, misalnya dari \texttt{internal/he/he.go}:}
-\begin{lstlisting}[language=Go,caption={Evaluasi tagihan di server},label={lst:bill}]
-// TODO: tempel potongan fungsi evaluasi tagihan
+Fungsi evaluasi di server ditunjukkan pada \cref{lst:bill}. Ketiga nilai katalog dienkripsi lebih dulu oleh \texttt{EncryptOperands} pada level dan skala dari \cref{tab:level-skala}, secara paralel dengan satu \textit{goroutine} per nilai.
+
+\begin{lstlisting}[language=Go,caption={Evaluasi tagihan di server (\texttt{internal/he/bill.go})},label={lst:bill}]
+func Evaluate(params ckks.Parameters, rlk *rlwe.RelinearizationKey,
+	quantity *rlwe.Ciphertext, ops *Operands) (*rlwe.Ciphertext, error) {
+	eval := ckks.NewEvaluator(params, rlwe.NewMemEvaluationKeySet(rlk))
+	total := quantity
+	for _, factor := range []*rlwe.Ciphertext{ops.Price, ops.Keep} {
+		product, err := eval.MulRelinNew(total, factor)
+		if err != nil {
+			return nil, err
+		}
+		if err := eval.Rescale(product, product); err != nil {
+			return nil, err
+		}
+		total = product
+	}
+	return Sub(params, total, ops.Cut)
+}
 \end{lstlisting}
 
 \section{Serialisasi dan Format Berkas}
@@ -100,31 +129,27 @@ Konfigurasi parameter dipisahkan dari logika aplikasi dalam \texttt{configs/prof
   \centering
   \caption{Format berkas dan serialisasi}
   \label{tab:serialisasi}
-  \begin{tabularx}{\textwidth}{llL}
+  \small
+  \begin{tabularx}{\textwidth}{lp{4.3cm}L}
     \toprule
     \textbf{Artefak} & \textbf{Berkas} & \textbf{Format} \\
     \midrule
-    Parameter & \isi{} & \isi{\texttt{ckks.ParametersLiteral} JSON / biner} \\
-    $\sk$ & \isi{} & \isi{\texttt{MarshalBinary}, hanya lokal} \\
-    $\pk$ & \isi{} & \isi{} \\
-    $\rk$ & \isi{} & \isi{} \\
+    Profil & \texttt{configs/profiles.json} & \texttt{ckks.ParametersLiteral} dalam JSON \\
+    Parameter akun & bidang \texttt{params} & \texttt{MarshalBinary} pada \texttt{ckks.Parameters}, dikirim dan disimpan sebagai Base64 \\
+    $\sk$ & \texttt{var/client/<id>.json} & \texttt{MarshalBinary} $\rightarrow$ Base64, hanya di klien \\
+    $\pk$ & klien: berkas yang sama; server: \texttt{<id>.pk} & \texttt{MarshalBinary}; Base64 di JSON, biner mentah di server \\
+    $\rk$ & klien: berkas yang sama; server: \texttt{<id>.rlk} & \texttt{MarshalBinary}; Base64 di JSON, biner mentah di server \\
     \textit{Ciphertext} & --- & Biner \texttt{MarshalBinary} $\rightarrow$ Base64 standar (RFC 4648 \cite{rfc4648}) dalam JSON \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\isi{Versi format dan pustaka yang dibutuhkan untuk memuat data. Validasi saat memuat: \texttt{LogN}, level, dan parameter konteks dicocokkan sebelum evaluasi.}
+Semua artefak biner memakai format serialisasi Lattigo v6.2.0, sehingga versi pustaka yang sama dibutuhkan untuk memuat ulang data. Pembaca biner Lattigo ternyata tidak aman untuk masukan tak tepercaya: objek terpotong dapat membuatnya berekursi sampai \textit{stack overflow}, dan panjang palsu di \textit{header} membuatnya mengalokasikan memori sebesar nilai itu. Karena itu \texttt{internal/he} memvalidasi lebih dulu sebelum memanggil \texttt{UnmarshalBinary}. Ukuran biner dan semua \textit{byte} di luar koefisien harus sama persis dengan objek kosong untuk parameter akun, pada level yang diharapkan. \textit{Ciphertext} kiriman klien harus segar (level $L$, skala $\Delta$), sedangkan saldo tersimpan boleh berada di level $L$ atau $L-2$. Ukuran parameter juga dibatasi ($\log_2 N \le 15$, paling banyak 24 prima) agar server tidak membangun \textit{ring} raksasa. Validasi ini hanya memeriksa format. Perubahan nilai koefisien atau kunci dari pasangan lain tidak terdeteksi (U08 dan U09).
 
 \section{Pemetaan ID dan Pembulatan}
 \label{sec:pemetaan-id}
-\isi{Pemetaan ID produk dan kode diskon (\textit{string}) ke bilangan bulat, lokasi penyimpanan pemetaan, toleransi pembulatan saat memulihkan ID dari hasil dekripsi (misalnya ditolak jika menyimpang $> 0{,}01$).}
+ID produk dan ID diskon di katalog sudah berupa bilangan bulat kecil (produk 1--3, diskon 0--3), dan kode diskon seperti \texttt{HEMAT10} hanya label tampilan. Karena itu tidak diperlukan tabel pemetaan tambahan. \textit{Metadata} transaksi dienkripsi sebagai vektor $[p_{id}, q, d_{id}]$ di slot 0 sampai 2. Saat riwayat didekripsi, setiap slot dibulatkan ke bilangan bulat terdekat. Jika ada slot yang menyimpang lebih dari 0,01 dari bilangan bulat terdekatnya, \textit{metadata} ditolak. Galat CKKS pada nilai sekecil ini sekitar $10^{-9}$ (\cref{sec:u01-u05}), sehingga penyimpangan sebesar itu hanya muncul jika \textit{ciphertext} bukan berasal dari kunci ini atau telah diubah. Nilai uang tidak dibulatkan saat disimpan atau dihitung. Pembulatan hanya dilakukan GUI untuk tampilan rupiah, dan nilai mentahnya tetap ditampilkan di panel cipherteks.
 
 \section{Antarmuka Pengguna (GUI)}
 \label{sec:gui}
-\isi{Tangkapan layar tiap layanan, termasuk pratinjau \textit{ciphertext} Base64 berdampingan dengan hasil dekripsi, ekspor/impor kunci, dan peringatan saldo negatif.}
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=\textwidth]{gui-checkout.png}
-%   \caption{Halaman pembelian dengan pratinjau \textit{ciphertext}}
-%   \label{fig:gui-checkout}
-% \end{figure}
+GUI berupa satu halaman dengan panel Katalog, Riwayat transaksi, Saldo, dan Beli. Pengalih \textbf{Tampilan} mengganti mode Plainteks dengan mode Cipherteks. Pada mode Cipherteks, kartu saldo dan tagihan menunjukkan pratinjau Base64 \textit{ciphertext} yang disimpan server, ukurannya, dan hasil dekripsi mentah sebelum dibulatkan. Panel \textbf{Lalu lintas ke server} menampilkan isi permintaan dan respons terakhir yang benar-benar dikirim ke server. Panel Beli menghitung perkiraan total dari katalog terbuka dan memperingatkan \textbf{Saldo kurang} sebelum membayar. Karena server tidak dapat membandingkan angka terenkripsi, pembayaran tetap dikirim dan GUI menandai saldo negatif setelah dekripsi. Tombol \textbf{Ekspor kunci} dan \textbf{Impor kunci} menangani berkas kunci, dan akun yang kunci rahasianya tidak ada di perangkat ditandai \textbf{Kunci hilang}. Tangkapan layar tiap layanan disertakan pada \cref{ch:pengujian}.
