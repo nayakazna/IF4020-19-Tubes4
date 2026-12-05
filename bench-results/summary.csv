@@ -1,0 +1,43 @@
+profile,metric,covers,n,median_ms,p95_ms,min_ms,max_ms
+kecil,keygen_params,ckks.NewParametersFromLiteral,30,3.886,5.344,3.453,6.107
+kecil,keygen_sk_pk,kunci rahasia dan kunci publik,30,2.063,2.791,2.006,3.091
+kecil,keygen_rlk,relinearization key dari kunci rahasia,30,5.884,7.653,5.564,7.663
+kecil,keygen_total,"parameter, sk, pk, rlk (he.Generate)",30,12.831,15.337,11.855,15.757
+kecil,client_encrypt_amount,"encode, enkripsi, serialisasi satu nilai uang atau kuantitas",30,3.926,4.848,3.762,5.369
+kecil,client_encrypt_metadata,"encode, enkripsi, serialisasi vektor [produk, kuantitas, diskon]",30,4.041,6.851,3.779,7.737
+kecil,client_decrypt_amount,"deserialisasi, dekripsi, decode saldo level L-2",30,4.216,6.168,3.797,6.200
+kecil,client_decrypt_metadata,"deserialisasi, dekripsi, decode vektor metadata",30,6.634,8.680,6.107,10.811
+kecil,server_parse_ciphertext,validasi dan deserialisasi ciphertext kiriman klien,30,0.619,1.078,0.578,1.102
+kecil,server_topup_add,Topup: Add saldo L-2 dengan nominal segar (termasuk modulus switching),30,0.180,0.248,0.165,0.252
+kecil,server_encrypt_operands,"Transact: enkripsi harga, 1-d, k dengan pk pengguna",30,3.783,4.224,3.741,5.026
+kecil,server_mul,"Transact: Mult ciphertext x ciphertext (q x harga), tanpa relinearization",30,0.249,0.283,0.239,0.287
+kecil,server_relinearize,Transact: relinearization hasil Mult derajat 2,30,4.020,5.866,3.857,8.414
+kecil,server_rescale,Transact: rescaling satu level,30,0.711,1.558,0.669,2.607
+kecil,server_transact_sub,Transact: Sub saldo dengan tagihan,30,0.137,0.356,0.123,0.394
+kecil,server_bill_evaluate,"Transact: 2x (Mult, relinearization, rescaling) lalu Sub k, operan sudah terenkripsi",30,8.863,10.197,8.518,10.717
+kecil,server_transact_total,"Transact lengkap: enkripsi operan, tagihan, Sub saldo, serialisasi",30,13.980,21.314,13.300,23.123
+kecil,server_batch_full,SIMD: 4096 tagihan dalam satu ciphertext (he.Bill),30,13.860,17.339,13.039,18.723
+kecil,e2e_topup,"enkripsi, POST /topup, penyimpanan, dekripsi saldo",30,34.926,66.333,30.434,69.410
+kecil,e2e_transact,"enkripsi kuantitas dan metadata, POST /transact, penyimpanan, dekripsi tagihan dan saldo",30,72.871,101.269,62.919,118.311
+kecil,e2e_batch_full,"SIMD: enkripsi 4096 kuantitas, POST /transact/batch, dekripsi semua tagihan",30,42.644,58.891,39.689,59.090
+besar,keygen_params,ckks.NewParametersFromLiteral,30,4.354,6.111,4.055,6.499
+besar,keygen_sk_pk,kunci rahasia dan kunci publik,30,4.578,7.248,4.075,8.302
+besar,keygen_rlk,relinearization key dari kunci rahasia,30,11.460,15.372,11.046,17.125
+besar,keygen_total,"parameter, sk, pk, rlk (he.Generate)",30,20.589,22.428,19.907,23.249
+besar,client_encrypt_amount,"encode, enkripsi, serialisasi satu nilai uang atau kuantitas",30,8.180,10.931,7.872,13.775
+besar,client_encrypt_metadata,"encode, enkripsi, serialisasi vektor [produk, kuantitas, diskon]",30,8.369,9.160,7.885,9.824
+besar,client_decrypt_amount,"deserialisasi, dekripsi, decode saldo level L-2",30,7.834,8.884,7.561,11.360
+besar,client_decrypt_metadata,"deserialisasi, dekripsi, decode vektor metadata",30,12.770,15.788,11.606,18.393
+besar,server_parse_ciphertext,validasi dan deserialisasi ciphertext kiriman klien,30,1.173,1.809,1.115,1.897
+besar,server_topup_add,Topup: Add saldo L-2 dengan nominal segar (termasuk modulus switching),30,0.781,0.946,0.304,1.011
+besar,server_encrypt_operands,"Transact: enkripsi harga, 1-d, k dengan pk pengguna",30,7.897,8.215,7.794,8.498
+besar,server_mul,"Transact: Mult ciphertext x ciphertext (q x harga), tanpa relinearization",30,0.496,0.632,0.477,0.737
+besar,server_relinearize,Transact: relinearization hasil Mult derajat 2,30,8.894,10.735,8.259,13.453
+besar,server_rescale,Transact: rescaling satu level,30,1.524,2.003,1.422,2.070
+besar,server_transact_sub,Transact: Sub saldo dengan tagihan,30,0.247,0.312,0.229,0.318
+besar,server_bill_evaluate,"Transact: 2x (Mult, relinearization, rescaling) lalu Sub k, operan sudah terenkripsi",30,18.593,19.942,18.034,21.881
+besar,server_transact_total,"Transact lengkap: enkripsi operan, tagihan, Sub saldo, serialisasi",30,27.980,29.193,27.096,31.933
+besar,server_batch_full,SIMD: 8192 tagihan dalam satu ciphertext (he.Bill),30,27.624,28.717,26.766,31.954
+besar,e2e_topup,"enkripsi, POST /topup, penyimpanan, dekripsi saldo",30,52.975,80.530,47.581,90.083
+besar,e2e_transact,"enkripsi kuantitas dan metadata, POST /transact, penyimpanan, dekripsi tagihan dan saldo",30,121.912,144.986,112.695,166.399
+besar,e2e_batch_full,"SIMD: enkripsi 8192 kuantitas, POST /transact/batch, dekripsi semua tagihan",30,78.588,91.169,75.504,115.703

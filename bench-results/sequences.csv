@@ -1,0 +1,133 @@
+profile,sequence,step,operation,value,decrypted,reference,abs_error,rel_error
+kecil,R1 dasar,0,Activate (saldo nol),saldo,0.0000000005722002402087789,0.00,5.722e-10,tidak terdefinisi
+kecil,R1 dasar,1,Topup 100000,saldo,99999.99999999942,100000.00,5.821e-10,5.821e-15
+kecil,R1 dasar,2,Transact produk 1 x2 diskon 0,tagihan,25000.000003797883,25000.00,3.798e-06,1.519e-10
+kecil,R1 dasar,2,Transact produk 1 x2 diskon 0,saldo,74999.99999620154,75000.00,3.798e-06,5.065e-11
+kecil,R1 dasar,3,Transact produk 2 x3 diskon 1,tagihan,21599.999999944226,21600.00,5.577e-08,2.582e-12
+kecil,R1 dasar,3,Transact produk 2 x3 diskon 1,saldo,53399.99999625732,53400.00,3.743e-06,7.009e-11
+kecil,R1 dasar,4,Topup 50000.50,saldo,103400.49999625736,103400.50,3.743e-06,3.620e-11
+kecil,R1 dasar,5,Transact produk 3 x1 diskon 2,tagihan,14500.00001433351,14500.00,1.433e-05,9.885e-10
+kecil,R1 dasar,5,Transact produk 3 x1 diskon 2,saldo,88900.49998192387,88900.50,1.808e-05,2.033e-10
+kecil,R2 nominal desimal,0,Activate (saldo nol),saldo,-0.0000000008175955115600919,0.00,8.176e-10,tidak terdefinisi
+kecil,R2 nominal desimal,1,Topup 0.01,saldo,0.009999998645366468,0.01,1.355e-09,1.355e-07
+kecil,R2 nominal desimal,2,Topup 12345.67,saldo,12345.679999998138,12345.68,1.862e-09,1.509e-13
+kecil,R2 nominal desimal,3,Transact produk 1 x1 diskon 3,tagihan,10750.00001035956,10750.00,1.036e-05,9.637e-10
+kecil,R2 nominal desimal,3,Transact produk 1 x1 diskon 3,saldo,1595.6799896385792,1595.68,1.036e-05,6.493e-09
+kecil,R2 nominal desimal,4,Topup 999.99,saldo,2595.669989638429,2595.67,1.036e-05,3.992e-09
+kecil,R2 nominal desimal,5,Transact produk 2 x5 diskon 0,tagihan,39999.99996852445,40000.00,3.148e-05,7.869e-10
+kecil,R2 nominal desimal,5,Transact produk 2 x5 diskon 0,saldo,-37404.32997888602,-37404.33,2.111e-05,5.645e-10
+kecil,R2 nominal desimal,6,Transact produk 3 x2 diskon 1,tagihan,26999.99998973339,27000.00,1.027e-05,3.802e-10
+kecil,R2 nominal desimal,6,Transact produk 3 x2 diskon 1,saldo,-64404.32996861941,-64404.33,3.138e-05,4.872e-10
+kecil,R3 panjang,0,Activate (saldo nol),saldo,0.00000000037389087825190973,0.00,3.739e-10,tidak terdefinisi
+kecil,R3 panjang,1,Topup 25000,saldo,25000.00000000022,25000.00,2.183e-10,8.731e-15
+kecil,R3 panjang,2,Transact produk 1 x1 diskon 0,tagihan,12500.000003649846,12500.00,3.650e-06,2.920e-10
+kecil,R3 panjang,2,Transact produk 1 x1 diskon 0,saldo,12499.999996350376,12500.00,3.650e-06,2.920e-10
+kecil,R3 panjang,3,Topup 25000,saldo,37499.999996351005,37500.00,3.649e-06,9.731e-11
+kecil,R3 panjang,4,Transact produk 2 x2 diskon 1,tagihan,14399.999993742937,14400.00,6.257e-06,4.345e-10
+kecil,R3 panjang,4,Transact produk 2 x2 diskon 1,saldo,23100.00000260807,23100.00,2.608e-06,1.129e-10
+kecil,R3 panjang,5,Topup 25000,saldo,48100.00000260801,48100.00,2.608e-06,5.422e-11
+kecil,R3 panjang,6,Transact produk 3 x3 diskon 2,tagihan,44499.99995575768,44500.00,4.424e-05,9.942e-10
+kecil,R3 panjang,6,Transact produk 3 x3 diskon 2,saldo,3600.000046850333,3600.00,4.685e-05,1.301e-08
+kecil,R3 panjang,7,Topup 25000,saldo,28600.00004684948,28600.00,4.685e-05,1.638e-09
+kecil,R3 panjang,8,Transact produk 1 x4 diskon 3,tagihan,44499.99999964765,44500.00,3.524e-07,7.918e-12
+kecil,R3 panjang,8,Transact produk 1 x4 diskon 3,saldo,-15899.999952798167,-15900.00,4.720e-05,2.969e-09
+kecil,R3 panjang,9,Topup 25000,saldo,9100.00004720281,9100.00,4.720e-05,5.187e-09
+kecil,R3 panjang,10,Transact produk 2 x5 diskon 0,tagihan,39999.99999961833,40000.00,3.817e-07,9.542e-12
+kecil,R3 panjang,10,Transact produk 2 x5 diskon 0,saldo,-30899.999952415525,-30900.00,4.758e-05,1.540e-09
+kecil,R3 panjang,11,Topup 25000,saldo,-5899.999952416001,-5900.00,4.758e-05,8.065e-09
+kecil,R3 panjang,12,Transact produk 3 x1 diskon 1,tagihan,13500.000005659185,13500.00,5.659e-06,4.192e-10
+kecil,R3 panjang,12,Transact produk 3 x1 diskon 1,saldo,-19399.999958075186,-19400.00,4.192e-05,2.161e-09
+kecil,R3 panjang,13,Topup 25000,saldo,5600.000041925021,5600.00,4.193e-05,7.487e-09
+kecil,R3 panjang,14,Transact produk 1 x2 diskon 2,tagihan,24499.999995587365,24500.00,4.413e-06,1.801e-10
+kecil,R3 panjang,14,Transact produk 1 x2 diskon 2,saldo,-18899.999953662344,-18900.00,4.634e-05,2.452e-09
+kecil,R3 panjang,15,Topup 25000,saldo,6100.000046337635,6100.00,4.634e-05,7.596e-09
+kecil,R3 panjang,16,Transact produk 2 x3 diskon 3,tagihan,21100.000013353056,21100.00,1.335e-05,6.328e-10
+kecil,R3 panjang,16,Transact produk 2 x3 diskon 3,saldo,-14999.99996701542,-15000.00,3.298e-05,2.199e-09
+kecil,R3 panjang,17,Topup 25000,saldo,10000.000032983964,10000.00,3.298e-05,3.298e-09
+kecil,R3 panjang,18,Transact produk 3 x4 diskon 0,tagihan,59999.99996496256,60000.00,3.504e-05,5.840e-10
+kecil,R3 panjang,18,Transact produk 3 x4 diskon 0,saldo,-49999.99993197859,-50000.00,6.802e-05,1.360e-09
+kecil,R3 panjang,19,Topup 25000,saldo,-24999.999931979175,-25000.00,6.802e-05,2.721e-09
+kecil,R3 panjang,20,Transact produk 1 x5 diskon 1,tagihan,56250.00003670543,56250.00,3.671e-05,6.525e-10
+kecil,R3 panjang,20,Transact produk 1 x5 diskon 1,saldo,-81249.99996868461,-81250.00,3.132e-05,3.854e-10
+kecil,R4 saldo negatif,0,Activate (saldo nol),saldo,-0.00000000010626076943115996,0.00,1.063e-10,tidak terdefinisi
+kecil,R4 saldo negatif,1,Topup 5000,saldo,4999.999999999445,5000.00,5.548e-10,1.110e-13
+kecil,R4 saldo negatif,2,Transact produk 3 x3 diskon 0,tagihan,44999.99997004708,45000.00,2.995e-05,6.656e-10
+kecil,R4 saldo negatif,2,Transact produk 3 x3 diskon 0,saldo,-39999.99997004763,-40000.00,2.995e-05,7.488e-10
+kecil,R4 saldo negatif,3,Topup 40000.25,saldo,0.25002995305838704,0.25,2.995e-05,1.198e-04
+kecil,R4 saldo negatif,4,Transact produk 1 x2 diskon 3,tagihan,22000.0000053536,22000.00,5.354e-06,2.433e-10
+kecil,R4 saldo negatif,4,Transact produk 1 x2 diskon 3,saldo,-21999.74997540054,-21999.75,2.460e-05,1.118e-09
+kecil,R5 kuantitas besar,0,Activate (saldo nol),saldo,-0.0000000002253589181827656,0.00,2.254e-10,tidak terdefinisi
+kecil,R5 kuantitas besar,1,Topup 1000000,saldo,999999.999999999,1000000.00,1.048e-09,1.048e-15
+kecil,R5 kuantitas besar,2,Transact produk 1 x50 diskon 1,tagihan,562499.9997489491,562500.00,2.511e-04,4.463e-10
+kecil,R5 kuantitas besar,2,Transact produk 1 x50 diskon 1,saldo,437500.00025104993,437500.00,2.510e-04,5.738e-10
+kecil,R5 kuantitas besar,3,Transact produk 2 x100 diskon 2,tagihan,799500.0002224299,799500.00,2.224e-04,2.782e-10
+kecil,R5 kuantitas besar,3,Transact produk 2 x100 diskon 2,saldo,-361999.99997138,-362000.00,2.862e-05,7.906e-11
+kecil,R5 kuantitas besar,4,Transact produk 3 x25 diskon 3,tagihan,336999.9999266643,337000.00,7.334e-05,2.176e-10
+kecil,R5 kuantitas besar,4,Transact produk 3 x25 diskon 3,saldo,-698999.9998980444,-699000.00,1.020e-04,1.459e-10
+kecil,R5 kuantitas besar,5,Topup 0.5,saldo,-698999.499898045,-698999.50,1.020e-04,1.459e-10
+besar,R1 dasar,0,Activate (saldo nol),saldo,0.000000000011605625526261641,0.00,1.161e-11,tidak terdefinisi
+besar,R1 dasar,1,Topup 100000,saldo,99999.99999999994,100000.00,5.821e-11,5.821e-16
+besar,R1 dasar,2,Transact produk 1 x2 diskon 0,tagihan,24999.999999614978,25000.00,3.850e-07,1.540e-11
+besar,R1 dasar,2,Transact produk 1 x2 diskon 0,saldo,75000.00000038496,75000.00,3.850e-07,5.133e-12
+besar,R1 dasar,3,Transact produk 2 x3 diskon 1,tagihan,21599.999998465268,21600.00,1.535e-06,7.105e-11
+besar,R1 dasar,3,Transact produk 2 x3 diskon 1,saldo,53400.0000019197,53400.00,1.920e-06,3.595e-11
+besar,R1 dasar,4,Topup 50000.50,saldo,103400.50000191972,103400.50,1.920e-06,1.857e-11
+besar,R1 dasar,5,Transact produk 3 x1 diskon 2,tagihan,14500.000000583557,14500.00,5.836e-07,4.025e-11
+besar,R1 dasar,5,Transact produk 3 x1 diskon 2,saldo,88900.50000133617,88900.50,1.336e-06,1.503e-11
+besar,R2 nominal desimal,0,Activate (saldo nol),saldo,-0.00000000001627082396903082,0.00,1.627e-11,tidak terdefinisi
+besar,R2 nominal desimal,1,Topup 0.01,saldo,0.00999999984466952,0.01,1.553e-10,1.553e-08
+besar,R2 nominal desimal,2,Topup 12345.67,saldo,12345.679999999717,12345.68,2.835e-10,2.296e-14
+besar,R2 nominal desimal,3,Transact produk 1 x1 diskon 3,tagihan,10749.99999962749,10750.00,3.725e-07,3.465e-11
+besar,R2 nominal desimal,3,Transact produk 1 x1 diskon 3,saldo,1595.680000372229,1595.68,3.722e-07,2.333e-10
+besar,R2 nominal desimal,4,Topup 999.99,saldo,2595.670000372333,2595.67,3.723e-07,1.434e-10
+besar,R2 nominal desimal,5,Transact produk 2 x5 diskon 0,tagihan,39999.99999846294,40000.00,1.537e-06,3.843e-11
+besar,R2 nominal desimal,5,Transact produk 2 x5 diskon 0,saldo,-37404.32999809061,-37404.33,1.909e-06,5.105e-11
+besar,R2 nominal desimal,6,Transact produk 3 x2 diskon 1,tagihan,26999.999999280764,27000.00,7.192e-07,2.664e-11
+besar,R2 nominal desimal,6,Transact produk 3 x2 diskon 1,saldo,-64404.32999737137,-64404.33,2.629e-06,4.081e-11
+besar,R3 panjang,0,Activate (saldo nol),saldo,0.000000000011749274026598494,0.00,1.175e-11,tidak terdefinisi
+besar,R3 panjang,1,Topup 25000,saldo,25000.000000000116,25000.00,1.164e-10,4.657e-15
+besar,R3 panjang,2,Transact produk 1 x1 diskon 0,tagihan,12499.999998310865,12500.00,1.689e-06,1.351e-10
+besar,R3 panjang,2,Transact produk 1 x1 diskon 0,saldo,12500.00000168925,12500.00,1.689e-06,1.351e-10
+besar,R3 panjang,3,Topup 25000,saldo,37500.0000016892,37500.00,1.689e-06,4.505e-11
+besar,R3 panjang,4,Transact produk 2 x2 diskon 1,tagihan,14399.999998827392,14400.00,1.173e-06,8.143e-11
+besar,R3 panjang,4,Transact produk 2 x2 diskon 1,saldo,23100.0000028618,23100.00,2.862e-06,1.239e-10
+besar,R3 panjang,5,Topup 25000,saldo,48100.00000286183,48100.00,2.862e-06,5.950e-11
+besar,R3 panjang,6,Transact produk 3 x3 diskon 2,tagihan,44499.99999935861,44500.00,6.414e-07,1.441e-11
+besar,R3 panjang,6,Transact produk 3 x3 diskon 2,saldo,3600.0000035032226,3600.00,3.503e-06,9.731e-10
+besar,R3 panjang,7,Topup 25000,saldo,28600.000003503097,28600.00,3.503e-06,1.225e-10
+besar,R3 panjang,8,Transact produk 1 x4 diskon 3,tagihan,44499.99999947603,44500.00,5.240e-07,1.177e-11
+besar,R3 panjang,8,Transact produk 1 x4 diskon 3,saldo,-15899.99999597294,-15900.00,4.027e-06,2.533e-10
+besar,R3 panjang,9,Topup 25000,saldo,9100.000004027028,9100.00,4.027e-06,4.425e-10
+besar,R3 panjang,10,Transact produk 2 x5 diskon 0,tagihan,39999.99999967632,40000.00,3.237e-07,8.092e-12
+besar,R3 panjang,10,Transact produk 2 x5 diskon 0,saldo,-30899.99999564929,-30900.00,4.351e-06,1.408e-10
+besar,R3 panjang,11,Topup 25000,saldo,-5899.99999564921,-5900.00,4.351e-06,7.374e-10
+besar,R3 panjang,12,Transact produk 3 x1 diskon 1,tagihan,13499.999998453042,13500.00,1.547e-06,1.146e-10
+besar,R3 panjang,12,Transact produk 3 x1 diskon 1,saldo,-19399.999994102258,-19400.00,5.898e-06,3.040e-10
+besar,R3 panjang,13,Topup 25000,saldo,5600.000005897749,5600.00,5.898e-06,1.053e-09
+besar,R3 panjang,14,Transact produk 1 x2 diskon 2,tagihan,24500.000000191234,24500.00,1.912e-07,7.805e-12
+besar,R3 panjang,14,Transact produk 1 x2 diskon 2,saldo,-18899.999994293485,-18900.00,5.707e-06,3.019e-10
+besar,R3 panjang,15,Topup 25000,saldo,6100.000005706487,6100.00,5.706e-06,9.355e-10
+besar,R3 panjang,16,Transact produk 2 x3 diskon 3,tagihan,21100.00000023451,21100.00,2.345e-07,1.111e-11
+besar,R3 panjang,16,Transact produk 2 x3 diskon 3,saldo,-14999.999994528025,-15000.00,5.472e-06,3.648e-10
+besar,R3 panjang,17,Topup 25000,saldo,10000.00000547199,10000.00,5.472e-06,5.472e-10
+besar,R3 panjang,18,Transact produk 3 x4 diskon 0,tagihan,60000.00001016645,60000.00,1.017e-05,1.694e-10
+besar,R3 panjang,18,Transact produk 3 x4 diskon 0,saldo,-50000.00000469446,-50000.00,4.694e-06,9.389e-11
+besar,R3 panjang,19,Topup 25000,saldo,-25000.000004694506,-25000.00,4.695e-06,1.878e-10
+besar,R3 panjang,20,Transact produk 1 x5 diskon 1,tagihan,56249.99999400163,56250.00,5.998e-06,1.066e-10
+besar,R3 panjang,20,Transact produk 1 x5 diskon 1,saldo,-81249.99999869613,-81250.00,1.304e-06,1.605e-11
+besar,R4 saldo negatif,0,Activate (saldo nol),saldo,-0.00000000015004266046334787,0.00,1.500e-10,tidak terdefinisi
+besar,R4 saldo negatif,1,Topup 5000,saldo,4999.999999999798,5000.00,2.019e-10,4.038e-14
+besar,R4 saldo negatif,2,Transact produk 3 x3 diskon 0,tagihan,45000.00000650938,45000.00,6.509e-06,1.447e-10
+besar,R4 saldo negatif,2,Transact produk 3 x3 diskon 0,saldo,-40000.00000650958,-40000.00,6.510e-06,1.627e-10
+besar,R4 saldo negatif,3,Topup 40000.25,saldo,0.24999349057138276,0.25,6.509e-06,2.604e-05
+besar,R4 saldo negatif,4,Transact produk 1 x2 diskon 3,tagihan,21999.999999951673,22000.00,4.833e-08,2.197e-12
+besar,R4 saldo negatif,4,Transact produk 1 x2 diskon 3,saldo,-21999.750006461098,-21999.75,6.461e-06,2.937e-10
+besar,R5 kuantitas besar,0,Activate (saldo nol),saldo,-0.000000000030613219324179716,0.00,3.061e-11,tidak terdefinisi
+besar,R5 kuantitas besar,1,Topup 1000000,saldo,1000000,1000000.00,0.000e+00,0.000e+00
+besar,R5 kuantitas besar,2,Transact produk 1 x50 diskon 1,tagihan,562499.9999126901,562500.00,8.731e-05,1.552e-10
+besar,R5 kuantitas besar,2,Transact produk 1 x50 diskon 1,saldo,437500.00008731,437500.00,8.731e-05,1.996e-10
+besar,R5 kuantitas besar,3,Transact produk 2 x100 diskon 2,tagihan,799500.0001970024,799500.00,1.970e-04,2.464e-10
+besar,R5 kuantitas besar,3,Transact produk 2 x100 diskon 2,saldo,-362000.00010969245,-362000.00,1.097e-04,3.030e-10
+besar,R5 kuantitas besar,4,Transact produk 3 x25 diskon 3,tagihan,337000.00002929755,337000.00,2.930e-05,8.694e-11
+besar,R5 kuantitas besar,4,Transact produk 3 x25 diskon 3,saldo,-699000.00013899,-699000.00,1.390e-04,1.988e-10
+besar,R5 kuantitas besar,5,Topup 0.5,saldo,-698999.50013899,-698999.50,1.390e-04,1.988e-10

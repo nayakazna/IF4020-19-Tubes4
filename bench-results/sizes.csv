@@ -1,0 +1,23 @@
+profile,artifact,binary_bytes,base64_bytes,binary_kib,base64_kib
+kecil,parameter,261,348,0.25,0.34
+kecil,secret_key,327736,436984,320.05,426.74
+kecil,public_key,655480,873976,640.12,853.49
+kecil,relin_key,2621968,3495960,2560.52,3414.02
+kecil,ciphertext_saldo_awal (level L),524654,699540,512.36,683.14
+kecil,ciphertext_nominal_topup (level L),524654,699540,512.36,683.14
+kecil,ciphertext_kuantitas (level L),524654,699540,512.36,683.14
+kecil,ciphertext_metadata (level L),524654,699540,512.36,683.14
+kecil,ciphertext_tagihan (level 1),262478,349972,256.33,341.77
+kecil,ciphertext_saldo_setelah_transaksi (level 1),262478,349972,256.33,341.77
+kecil,berkas_ekspor_kunci (JSON),4807347,4807347,4694.67,4694.67
+besar,parameter,272,364,0.27,0.36
+besar,secret_key,655416,873888,640.05,853.41
+besar,public_key,1310840,1747788,1280.12,1706.82
+besar,relin_key,5243408,6991212,5120.52,6827.36
+besar,ciphertext_saldo_awal (level L),1048942,1398592,1024.36,1365.81
+besar,ciphertext_nominal_topup (level L),1048942,1398592,1024.36,1365.81
+besar,ciphertext_kuantitas (level L),1048942,1398592,1024.36,1365.81
+besar,ciphertext_metadata (level L),1048942,1398592,1024.36,1365.81
+besar,ciphertext_tagihan (level 1),524622,699496,512.33,683.10
+besar,ciphertext_saldo_setelah_transaksi (level 1),524622,699496,512.33,683.10
+besar,berkas_ekspor_kunci (JSON),9613331,9613331,9388.02,9388.02
