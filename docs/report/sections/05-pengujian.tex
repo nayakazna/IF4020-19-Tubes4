@@ -9,11 +9,11 @@
   \label{tab:lingkungan}
   \begin{tabularx}{\textwidth}{lL}
     \toprule
-    Perangkat keras & Intel Core i7-13700HX (24 \textit{thread} logis), RAM \isi{kapasitas RAM} \\
+    Perangkat keras & Intel Core i7-13700HX (24 \textit{thread} logis), RAM 16 GB \\
     Sistem operasi & Windows 11 Home Single Language (build 26200), amd64 \\
     Bahasa dan \textit{runtime} & Go 1.27.1 \\
     Pustaka & Lattigo v6.2.0 \\
-    Peramban & \isi{nama dan versi peramban} \\
+    Peramban & Microsoft Edge 158.0.4370.61 \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -21,6 +21,8 @@
 Toleransi galat ditetapkan sebelum pengujian: galat absolut $\le 0{,}01$ untuk setiap nilai uang (saldo dan tagihan), dan penyimpangan $\le 0{,}01$ dari bilangan bulat terdekat untuk ID dan kuantitas yang dipulihkan dari \textit{metadata}. Hasil dekripsi selalu dicatat sebelum dibulatkan.
 
 Skenario U01--U06, U08, dan U10 diotomasi sebagai tes \textit{end-to-end} di \texttt{tests/e2e}. Tes membangun dan menjalankan proses server (dan untuk U02, juga layanan lokal klien) dengan direktori data sementara, lalu memanggil REST API dengan \textit{ciphertext} asli. U07 dan U09 diuji sebagai evaluasi terisolasi di \texttt{internal/he}. Semua skenario dijalankan pada kedua profil dan lulus. Angka pada bab ini berasal dari profil \texttt{kecil} kecuali disebutkan lain. Rincian lengkap ada pada \cref{app:hasil-lengkap}.
+
+Selain tes otomatis, skenario yang tampak di GUI diulang secara manual dengan server dan layanan lokal klien sungguhan pada mesin di \cref{tab:lingkungan}. Tangkapan layar pada bab ini berasal dari pengujian manual tersebut. Pengalih \textbf{Cipherteks} menampilkan ukuran \textit{ciphertext} dan hasil dekripsi mentah, sedangkan panel \textbf{Lalu lintas ke server} menampilkan isi permintaan dan respons yang benar-benar dikirim, dengan Base64 dipotong dan panjang aslinya dicantumkan.
 
 % ---------------------------------------------------------------
 \section{Pengujian Fungsional dan Keamanan (U01--U05)}
@@ -51,11 +53,17 @@ Skenario U01--U06, U08, dan U10 diotomasi sebagai tes \textit{end-to-end} di \te
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.75\textwidth]{u01-aktivasi.png}
-  \caption{Akun aktif dengan saldo awal terenkripsi dan hasil dekripsi mentahnya}
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u01-aktivasi.png}
+    \caption{Akun alice aktif, kunci ada di perangkat}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u01-aktivasi2.png}
+    \caption{Respons \texttt{GET /balance/alice}}
+  \end{subfigure}
+  \caption{Aktivasi akun. \textit{Ciphertext} saldo awal berukuran 512,4 KiB (699.540 karakter Base64) dan terdekripsi menjadi $-0{,}000000001$}
   \label{fig:u01}
 \end{figure}
-\isi{Gambar ini diambil dari GUI mode tiruan (\texttt{VITE\_MOCK}); ganti dengan tangkapan layar dari layanan sungguhan dengan nama berkas yang sama.}
 
 \subsection{U02 -- Persistensi Kunci dan Sesi}
 \begin{tabularx}{\textwidth}{lL}
@@ -67,7 +75,30 @@ Skenario U01--U06, U08, dan U10 diotomasi sebagai tes \textit{end-to-end} di \te
   Status & Lulus \\
   \bottomrule
 \end{tabularx}
-\isi{Tangkapan layar Ekspor kunci dan Impor kunci di GUI.}
+Di GUI, skenario ini diulang dengan akun alice yang sudah memiliki lima transaksi dan saldo $-18.254$ (lanjutan U06). Tombol \textbf{Impor kunci} hanya aktif untuk akun yang terdaftar di direktori kunci perangkat. Karena itu perangkat baru disimulasikan dengan memindahkan direktori kunci lama lalu menyisakan berkas alice tanpa kunci rahasia, sehingga GUI menandai akun dengan \textbf{Kunci rahasia hilang}. Impor untuk akun yang sama sekali belum dikenal perangkat hanya tersedia lewat API layanan lokal, seperti pada tes otomatis.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u02-ekspor_kunci.png}
+    \caption{Ekspor menghasilkan \texttt{alice-kunci.json}}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u02-riwayat-akun-masih-terbaca.png}
+    \caption{Setelah server dan klien dijalankan ulang}
+  \end{subfigure}
+  \par\medskip
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u02-kunci_rahasia_hilang.png}
+    \caption{Perangkat tanpa kunci rahasia}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u02-kunci_dipulihkan.png}
+    \caption{Setelah impor berkas kunci}
+  \end{subfigure}
+  \caption{Persistensi kunci. Tanpa kunci rahasia saldo dan riwayat tidak dapat dibaca; setelah impor keduanya kembali sama seperti sebelumnya}
+  \label{fig:u02}
+\end{figure}
 
 \subsection{U03 -- Isolasi Antarpengguna}
 \begin{tabularx}{\textwidth}{lL}
@@ -80,7 +111,27 @@ Skenario U01--U06, U08, dan U10 diotomasi sebagai tes \textit{end-to-end} di \te
   \bottomrule
 \end{tabularx}
 
-Seperti diperkirakan spesifikasi, kunci yang salah tidak menimbulkan galat: pustaka tetap menghasilkan angka, tetapi angkanya acak dan jauh dari acuan.
+Seperti diperkirakan spesifikasi, kunci yang salah tidak menimbulkan galat: pustaka tetap menghasilkan angka, tetapi angkanya acak dan jauh dari acuan. Bagian ini tidak dapat ditunjukkan lewat GUI, karena layanan lokal selalu mendekripsi dengan kunci akun yang sedang dibuka, sehingga buktinya adalah keluaran tes \texttt{TestU03UserIsolation}.
+
+Di GUI, akun bob dibuat di samping alice, diisi Rp10.000, lalu membeli Teh $\times 1$ (Rp8.000). Riwayat bob hanya berisi transaksinya sendiri dengan saldo Rp2.000, sedangkan saldo alice tetap $-18.254$ dengan lima transaksi yang sama seperti sebelumnya (\cref{fig:u03}).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.32\textwidth}
+    \includegraphics[width=\textwidth]{u03-isolasi_pengguna.png}
+    \caption{Akun bob baru}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.32\textwidth}
+    \includegraphics[width=\textwidth]{u03-riwayat_akun_baru.png}
+    \caption{Riwayat bob}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.32\textwidth}
+    \includegraphics[width=\textwidth]{u03-akn-lama-terisolasi.png}
+    \caption{Akun alice tidak berubah}
+  \end{subfigure}
+  \caption{Isolasi antarpengguna di GUI}
+  \label{fig:u03}
+\end{figure}
 
 \subsection{U04 -- \textit{Topup} Berulang}
 \begin{table}[H]
@@ -105,10 +156,9 @@ Galat absolut terbesar $4 \times 10^{-10}$. \textit{Ciphertext} yang dikembalika
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.75\textwidth]{u04-topup.png}
-  \caption{\textit{Top up} dengan permintaan dan respons \texttt{POST /topup} di panel lalu lintas}
+  \caption{\textit{Top up} dengan permintaan dan respons \texttt{POST /topup} di panel lalu lintas. Nominal dan saldo baru sama-sama \textit{ciphertext} level 3 (699.540 karakter Base64); saldo terdekripsi 62.346,169999996}
   \label{fig:u04}
 \end{figure}
-\isi{Gambar ini diambil dari GUI mode tiruan; ganti dengan tangkapan layar dari layanan sungguhan.}
 
 \subsection{U05 -- Transaksi dan Riwayat}
 Contoh acuan spesifikasi ($p=12500$, $q=2$, $d=0{,}1$, $k=500$) menghasilkan $t = 22000$ dan saldo $100000 \rightarrow 78000$. Hasil dekripsinya 21.999,9999987 dan 77.999,9999936. \Cref{tab:u05} mencatat skenario lengkap dengan saldo awal 200.000.
@@ -148,13 +198,21 @@ Galat absolut terbesar $1{,}45 \times 10^{-4}$, pada saldo akhir. \texttt{GetTra
     \caption{Potongan Rp500}
   \end{subfigure}\hfill
   \begin{subfigure}{0.49\textwidth}
-    \includegraphics[width=\textwidth]{u05-4-transaksii2.png}
+    \includegraphics[width=\textwidth]{u05-4-transaksi1.png}
     \caption{Kombinasi 10\% dan Rp500}
   \end{subfigure}
   \caption{Transaksi dengan tiap jenis diskon: struk tagihan, riwayat, dan permintaan \texttt{POST /transact}}
   \label{fig:u05}
 \end{figure}
-\isi{Gambar ini diambil dari GUI mode tiruan; ganti dengan tangkapan layar dari layanan sungguhan.}
+
+Pada GUI, keempat tagihan terdekripsi menjadi 25.000,000006, 21.600,000021, 14.499,999982, dan 44.499,999975. Permintaan \texttt{Transact} membawa dua \textit{ciphertext} level 3 (kuantitas dan \textit{metadata}, masing-masing 699.540 karakter Base64), sedangkan tagihan dan saldo pada respons sudah di level 1 (349.972 karakter, 256,3 KiB). \Cref{fig:u05-riwayat} menunjukkan riwayat dalam mode Plainteks setelah keempat transaksi.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{u05-riwayat_transaksi.png}
+  \caption{Riwayat transaksi hasil \texttt{GetTransact}, terbaru lebih dulu}
+  \label{fig:u05-riwayat}
+\end{figure}
 
 % ---------------------------------------------------------------
 \section{Pengujian Batas Evaluasi dan Masukan Tidak Valid (U06--U10)}
@@ -170,7 +228,7 @@ Galat absolut terbesar $1{,}45 \times 10^{-4}$, pada saldo akhir. \texttt{GetTra
   \bottomrule
 \end{tabularx}
 
-Server tidak dapat membandingkan dua \textit{ciphertext}, sehingga kecukupan saldo tidak dapat diperiksa sebelum transaksi dicatat. GUI memperingatkan saldo kurang dari perkiraan total sebelum membayar (\cref{fig:u06}). Setelah pembayaran, kartu saldo ditandai merah karena hasil dekripsinya negatif.
+Server tidak dapat membandingkan dua \textit{ciphertext}, sehingga kecukupan saldo tidak dapat diperiksa sebelum transaksi dicatat. GUI memperingatkan saldo kurang dari perkiraan total sebelum membayar (\cref{fig:u06}). Setelah pembayaran, kartu saldo ditandai merah karena hasil dekripsinya negatif. Pada pengujian GUI, alice dengan saldo Rp56.746 membeli Kopi $\times 6$ tanpa diskon (Rp75.000). Server mencatat transaksi trx-0005 dengan tagihan 74.999,999947, dan saldo terdekripsi menjadi $-18.253{,}829930$ (acuan $-18.253{,}83$).
 
 \begin{figure}[H]
   \centering
@@ -179,13 +237,17 @@ Server tidak dapat membandingkan dua \textit{ciphertext}, sehingga kecukupan sal
     \caption{Peringatan sebelum membayar}
   \end{subfigure}\hfill
   \begin{subfigure}{0.49\textwidth}
-    \includegraphics[width=\textwidth]{u06-transaksi_saldo_negatif.png}
+    \includegraphics[width=\textwidth]{u06-transaksi_saldo_negatif1.png}
     \caption{Saldo negatif setelah dekripsi}
+  \end{subfigure}
+  \par\medskip
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{u06-transaksi_saldo_negatif2.png}
+    \caption{Tagihan dan permintaan \texttt{POST /transact}}
   \end{subfigure}
   \caption{Transaksi dengan saldo tidak mencukupi}
   \label{fig:u06}
 \end{figure}
-\isi{Gambar ini diambil dari GUI mode tiruan; ganti dengan tangkapan layar dari layanan sungguhan.}
 
 \subsection{U07 -- Batas Kedalaman Perkalian}
 Nilai $\Enc(1000)$ dikalikan berulang dengan $\Enc(1{,}5)$. Setiap perkalian diikuti \textit{relinearization} dan \textit{rescaling}, tanpa \textit{bootstrapping}.
@@ -322,6 +384,15 @@ Ukuran diukur pada data hasil serialisasi yang dikirim atau disimpan, bukan pada
 \end{table}
 
 Ukuran \textit{ciphertext} sebanding dengan $N$ dan jumlah prima yang tersisa: $2 \times N \times (\ell + 1) \times 8$ \textit{byte} di level $\ell$. Karena itu \textit{ciphertext} tagihan dan saldo setelah transaksi (level 1, dua prima) berukuran separuh \textit{ciphertext} segar (level 3, empat prima). $\rk$ adalah artefak terbesar karena berisi beberapa \textit{ciphertext} \textit{key switching} pada modulus $QP$. Base64 menambah tepat sepertiga ukuran. Satu permintaan \texttt{Transact} pada profil \texttt{kecil} membawa dua \textit{ciphertext} segar (sekitar 1,3 MiB Base64), dan responsnya dua \textit{ciphertext} level 1 (sekitar 0,7 MiB).
+
+\Cref{fig:profil-besar} menunjukkan transaksi yang sama dengan U05 (Kopi $\times 4$, KOMBO) pada akun carol dengan profil \texttt{besar}. Tagihan terdekripsi 44.500,000002 dan berukuran 512,3 KiB, dua kali \textit{ciphertext} tagihan profil \texttt{kecil} (256,3 KiB). \textit{Ciphertext} kuantitas dan \textit{metadata} pada permintaan juga dua kali lebih panjang (1.398.592 karakter Base64, dibanding 699.540).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{profil-besar.png}
+  \caption{Transaksi pada profil \texttt{besar}}
+  \label{fig:profil-besar}
+\end{figure}
 
 \section{Akurasi Numerik}
 \label{sec:akurasi}
