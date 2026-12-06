@@ -1,0 +1,28 @@
+% Pernyataan tidak melakukan kecurangan (spesifikasi 3.1 poin 4.b).
+% Argumen \ttdanggota: nama berkas tanda tangan di img/. Bila berkas tidak ada, tersisa ruang kosong.
+\newcommand{\ttdanggota}[1]{%
+  \IfFileExists{img/#1}%
+    {\includegraphics[width=4cm,height=2cm,keepaspectratio]{#1}}%
+    {\rule{0pt}{2cm}}%
+}
+
+\chapter*{Pernyataan}
+\thispagestyle{plain}
+
+\noindent\fbox{%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+    \vspace{6pt}
+    Tugas dan laporan ini disusun sepenuhnya tanpa bantuan kecerdasan buatan
+    (\textit{Generative AI}), melainkan hasil pemikiran dan analisis mandiri.
+
+    \vspace{1cm}
+    \begin{tabular}{@{}p{0.48\linewidth}p{0.48\linewidth}@{}}
+      \ttdanggota{tanda-tangan-nayaka.png} & \ttdanggota{tanda-tangan.png} \\
+      Zulfaqqar Nayaka Athadiansyah (13523094) & Dita Maheswari (13523125) \\[1cm]
+      \ttdanggota{ttdnau-crop.png} & \\
+      Naufarrel Zhafif Abhista (13523149) & \\
+    \end{tabular}
+    \vspace{6pt}
+  \end{minipage}%
+}
+\clearpage
