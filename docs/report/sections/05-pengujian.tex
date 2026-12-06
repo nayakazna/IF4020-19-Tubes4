@@ -500,7 +500,63 @@ Rancangan saat ini tidak melindungi dari keduanya. Permintaan \texttt{Topup} ata
 Tiap \textit{batch} bergiliran melalui ketiga produk dan keempat jenis diskon, sehingga slot yang bersebelahan memakai diskon berbeda. Waktu evaluasi \textit{batch} hampir tidak bergantung pada jumlah item, karena satu perkalian \textit{ciphertext} memproses semua slot sekaligus. Sebaliknya, cara satu per satu tumbuh linear. Pada profil \texttt{besar} polanya sama: evaluasi 88,58 ms untuk 8 tagihan SIMD berbanding 696,72 ms satu per satu. \textit{Batch} penuh 4096 tagihan pada profil \texttt{kecil} hanya membutuhkan 33,33 ms. Ukuran data \textit{batch} tetap satu \textit{ciphertext} kuantitas dan satu \textit{ciphertext} tagihan berapa pun jumlah itemnya. Cara satu per satu mengirim dua \textit{ciphertext} segar dan menerima dua \textit{ciphertext} level 1 untuk setiap tagihan. Waktu \textit{end-to-end} satu per satu juga mencakup penyimpanan saldo dan riwayat untuk setiap transaksi, yang tidak dilakukan \textit{batch}. Galat kedua cara sebanding dan jauh di bawah toleransi, karena setiap slot menjalani operasi yang sama. Kebenaran \textit{batch} juga diuji di \texttt{cmd/server}: setiap slot sama dengan tagihan yang dihitung satu per satu, dan \textit{batch} kosong, melebihi kapasitas, atau berisi produk tak dikenal ditolak.
 
 \subsection{Dokumentasi API}
-Dokumentasi API dihasilkan dari anotasi di kode server oleh \texttt{scripts/docs.sh}: swag membentuk spesifikasi OpenAPI dan halaman Swagger UI, sedangkan doc2go membentuk dokumentasi paket Go. Hasilnya berupa HTML statis. Tautan: \apidoc.
+Dokumentasi API di-\textit{host} di GitHub Pages pada alamat berikut.
+\begin{center}
+  \apidoc
+\end{center}
+Dokumentasi tersebut mencakup dua lapis: HTTP API server (tujuh \textit{endpoint}, termasuk \textit{batch} SIMD) dan paket Go yang dipakai klien maupun server. Dokumentasi tidak ditulis terpisah dari kode, melainkan dibentuk dari anotasi dan komentar di kode, sehingga kontrak yang terdokumentasi selalu sama dengan yang dijalankan server.
+
+\begin{table}[H]
+  \centering
+  \caption{Kakas pembentuk dokumentasi API}
+  \label{tab:apidoc-tools}
+  \begin{tabularx}{\textwidth}{lL}
+    \toprule
+    \textbf{Kakas} & \textbf{Peran} \\
+    \midrule
+    swag v1.16.6 & Membaca anotasi \texttt{// @Summary}, \texttt{@Param}, \texttt{@Success}, \texttt{@Failure}, dan \texttt{@Router} di \texttt{cmd/server}, serta komentar dan tag \texttt{example} pada struct \texttt{internal/proto} dan \texttt{internal/catalog}, lalu menulis spesifikasi OpenAPI (Swagger 2.0) \\
+    Swagger UI 5.17 & Menampilkan spesifikasi tersebut sebagai halaman web. Spesifikasi disisipkan langsung ke \texttt{index.html}, sehingga halaman juga terbuka dari disk tanpa server \\
+    doc2go v0.12.2 & Membentuk HTML statis dokumentasi paket Go (\texttt{internal/he}, \texttt{internal/proto}, \texttt{internal/catalog}, \texttt{cmd/...}) dari komentar kode \\
+    GitHub Actions dan Pages & \texttt{.github/workflows/docs.yml} menjalankan \texttt{scripts/docs.sh} pada setiap \textit{push} ke \texttt{main} yang mengubah kode, lalu menerbitkan direktori \texttt{var/docs} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\Cref{lst:swag-topup} menunjukkan anotasi \texttt{Topup}. Deskripsi tiap bidang tidak ditulis ulang di anotasi, tetapi diambil swag dari komentar struct \texttt{proto.Topup} dan \texttt{proto.Balance}.
+
+\begin{lstlisting}[language=Go,caption={Anotasi swag untuk \texttt{Topup} (\texttt{cmd/server/main.go}, \texttt{@Description} dipotong)},label={lst:swag-topup}]
+// @Summary     Topup: isi saldo
+// @Description saldo = saldo + nominal. Level ciphertext yang lebih ...
+// @Tags        saldo
+// @Accept      json
+// @Produce     json
+// @Param       request body proto.Topup true "Nominal terenkripsi (ciphertext segar)"
+// @Success     200 {object} proto.Balance "Saldo baru"
+// @Failure     400 {object} proto.Problem "Muatan atau ciphertext tidak valid"
+// @Failure     404 {object} proto.Problem "Akun belum diaktifkan"
+// @Failure     500 {object} proto.Problem "Galat server, data tidak berubah"
+// @Router      /topup [post]
+\end{lstlisting}
+
+Tombol \textit{Try it out} pada Swagger UI dimatikan karena server berjalan lokal dan setiap muatan memerlukan \textit{ciphertext} yang dibuat dengan kunci publik akun, sehingga tidak dapat diketik langsung di peramban. Dokumentasi dapat dibangun ulang secara lokal dengan \texttt{bash scripts/docs.sh}, yang menulis hasilnya ke \texttt{var/docs/}.
+
+\Cref{tab:apidoc-isi} memetakan isi yang diminta spesifikasi ke bagian dokumentasi.
+
+\begin{table}[H]
+  \centering
+  \caption{Isi dokumentasi API}
+  \label{tab:apidoc-isi}
+  \begin{tabularx}{\textwidth}{lL}
+    \toprule
+    \textbf{Isi} & \textbf{Letak dan bentuk} \\
+    \midrule
+    Deskripsi API & Bagian pembuka halaman: tujuan server, format Base64 dari serialisasi biner Lattigo, alur Activate--Topup--Transact--CheckBalance--GetTransact, dan penegasan bahwa server tidak menerima $\sk$. Setiap \textit{endpoint} juga memiliki ringkasan dan deskripsi, misalnya rumus tagihan dan urutan \textit{relinearization} serta \textit{rescaling} pada \texttt{Transact} \\
+    Masukan dan keluaran beserta tipe & Skema JSON tiap muatan permintaan dan respons. Setiap bidang memiliki tipe (\texttt{string} dengan format \texttt{base64}, \texttt{integer}, \texttt{number}, \texttt{array}), keterangan, dan contoh, misalnya \texttt{quantity}: jumlah barang terenkripsi di slot 0. Parameter jalur \texttt{\{id\}} juga didokumentasikan \\
+    Contoh penggunaan & Contoh nilai pada setiap skema, contoh perintah \texttt{curl} pada deskripsi \textit{endpoint}, serta cara membuat \textit{ciphertext} dengan Lattigo (\texttt{Encode}, \texttt{EncryptNew}, \texttt{MarshalBinary}, lalu Base64) \\
+    Penjelasan tambahan & Arti setiap kode status (200, 400, 404, 409, 500) dan bentuk galat \texttt{\{"message"\}}, sifat aproksimasi CKKS dan aturan pembulatan di klien, saldo yang dapat negatif, serta aturan slot dan \textit{padding} \textit{batch} SIMD \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \subsection{Video Demo}
 Tautan: \video.

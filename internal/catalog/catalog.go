@@ -9,17 +9,26 @@ import (
 	"os"
 )
 
+// Product is one item for sale.
 type Product struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Price int64  `json:"price"`
+	// ID produk.
+	ID int `json:"id" example:"1"`
+	// Nama produk.
+	Name string `json:"name" example:"Kopi Arabika 250g"`
+	// Harga satuan p dalam rupiah.
+	Price int64 `json:"price" example:"12500"`
 }
 
+// Discount is a discount code: the bill is price × quantity × (1 − Rate) − FixedCut.
 type Discount struct {
-	ID       int     `json:"id"`
-	Code     string  `json:"code"`
-	Rate     float64 `json:"rate"`
-	FixedCut int64   `json:"fixed_cut"`
+	// ID diskon; 0 berarti tanpa diskon.
+	ID int `json:"id" example:"3"`
+	// Kode diskon yang dilihat pengguna.
+	Code string `json:"code" example:"KOMBO"`
+	// Diskon persentase d, antara 0 dan 1.
+	Rate float64 `json:"rate" example:"0.1"`
+	// Potongan tetap k dalam rupiah.
+	FixedCut int64 `json:"fixed_cut" example:"500"`
 }
 
 // Keep is the share of the price left after the discount, 1 − d.
@@ -27,8 +36,11 @@ func (d Discount) Keep() float64 {
 	return 1 - d.Rate
 }
 
+// Catalog is the public product and discount list.
 type Catalog struct {
-	Products  []Product  `json:"products"`
+	// Daftar produk.
+	Products []Product `json:"products"`
+	// Daftar diskon.
 	Discounts []Discount `json:"discounts"`
 }
 

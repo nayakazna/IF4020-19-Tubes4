@@ -16,6 +16,8 @@ GUI (browser) ──/api──▶ layanan lokal klien ──REST, ciphertext─�
                          enkripsi dan dekripsi                     Add, Sub, Mult, relin, rescale
 ```
 
+Dokumentasi API: <https://nayakazna.github.io/IF4020-19-Tubes4/>
+
 Laporan lengkap: [`13523094_13523125_13523149_Tugas4_IF4020.pdf`](13523094_13523125_13523149_Tugas4_IF4020.pdf).
 
 ## Tech stack
@@ -27,7 +29,7 @@ Laporan lengkap: [`13523094_13523125_13523149_Tugas4_IF4020.pdf`](13523094_13523
 | Kriptografi (`internal/he`) | [Lattigo](https://github.com/tuneinsight/lattigo) v6.2.0, skema CKKS |
 | GUI (`web/`) | Svelte 5, TypeScript, Vite |
 | Pengujian | `go test` (unit dan *end-to-end*), program benchmark `tests/bench` |
-| Dokumentasi API | swag (OpenAPI) dan doc2go, lewat `scripts/docs.sh` |
+| Dokumentasi API | swag (OpenAPI) dan doc2go, lewat `scripts/docs.sh`; di-*host* di GitHub Pages oleh GitHub Actions |
 
 ## Dependensi
 
@@ -127,7 +129,21 @@ curl -X POST http://localhost:8080/topup -H 'Content-Type: application/json' \
      -d '{"user_id":"alice","amount":"<base64 ciphertext>"}'
 ```
 
-Dokumentasi lengkap dengan skema dan contoh dihasilkan dari anotasi kode: `scripts/docs.sh` menulis HTML statis ke `var/docs/` (OpenAPI di `var/docs/index.html`, paket Go di `var/docs/go/`). Kontrak antara GUI dan layanan lokal klien ada di [`docs/kontrak-gui.md`](docs/kontrak-gui.md).
+### Dokumentasi API
+
+Dokumentasi lengkap, dengan tipe dan arti setiap bidang masukan dan keluaran, kode status, dan contoh, ada di <https://nayakazna.github.io/IF4020-19-Tubes4/>. Isinya:
+
+- `index.html`: Swagger UI untuk HTTP API server, dari spesifikasi OpenAPI (Swagger 2.0) yang dibentuk [swag](https://github.com/swaggo/swag) dari anotasi `// @Summary`, `// @Param`, dan seterusnya di `cmd/server`. Deskripsi bidang diambil dari komentar struct di `internal/proto` dan `internal/catalog`, sedangkan contohnya dari tag `example`.
+- `openapi.json`: spesifikasi yang sama, untuk diimpor ke Postman atau pembangkit klien.
+- `go/`: dokumentasi paket Go (`internal/he`, `internal/proto`, dan lainnya) dari komentar kode, dibentuk [doc2go](https://github.com/abhinav/doc2go).
+
+Untuk membangunnya secara lokal (butuh Go dan akses internet saat pertama kali):
+
+```bash
+bash scripts/docs.sh        # hasil di var/docs/, buka var/docs/index.html
+```
+
+Workflow [`.github/workflows/docs.yml`](.github/workflows/docs.yml) menjalankan skrip yang sama di setiap *push* ke `main` yang mengubah kode, lalu menerbitkan `var/docs/` ke GitHub Pages. Kontrak antara GUI dan layanan lokal klien ada di [`docs/kontrak-gui.md`](docs/kontrak-gui.md).
 
 ## Pengujian
 

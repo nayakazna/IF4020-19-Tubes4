@@ -28,6 +28,16 @@ type server struct {
 // @description	Server toko yang menghitung saldo dan tagihan langsung pada ciphertext CKKS (Lattigo v6.2.0). Server tidak memegang secret key.
 // @description	Semua bidang biner (parameter, kunci, ciphertext) berupa string Base64 standar dari serialisasi biner Lattigo. Uang dienkripsi dalam rupiah di slot 0.
 // @description	Permintaan yang ditolak tidak mengubah saldo maupun riwayat. Tidak ada autentikasi.
+// @description
+// @description	**Alur pemakaian.** (1) Klien membangkitkan sk, pk, dan rk, lalu memanggil `POST /activate` dengan enkripsi saldo 0. (2) `POST /topup` menambahkan nominal terenkripsi ke saldo. (3) `POST /transact` menghitung tagihan t = p × q × (1 − d) − k dan mengurangkannya dari saldo. (4) `GET /balance/{id}` dan `GET /transactions/{id}` mengambil ciphertext untuk didekripsi di klien. Server tidak pernah menerima sk dan tidak menyediakan layanan dekripsi.
+// @description
+// @description	**Membuat muatan.** Ciphertext dibuat dengan Lattigo: `ckks.Encoder.Encode` lalu `rlwe.Encryptor.EncryptNew` dengan pk akun, kemudian `MarshalBinary` dan Base64 standar. Contoh lengkap ada di `cmd/client` (layanan lokal klien) dan `tests/e2e`. Nilai biner pada contoh di halaman ini dipotong.
+// @description
+// @description	**Kode status.** 200 berhasil; 400 JSON, tipe, Base64, parameter, kunci, ciphertext, produk, atau diskon tidak valid; 404 akun belum aktif; 409 ID sudah aktif; 500 galat server. Setiap galat berbentuk `{"message": "..."}`.
+// @description
+// @description	**Hasil aproksimasi.** CKKS mengembalikan nilai mendekati, misalnya 22000,00003. Klien membulatkan uang ke rupiah terdekat (galat terbesar yang terukur sekitar 10⁻³ rupiah) dan menolak ID atau jumlah yang berjarak lebih dari 0,01 dari bilangan bulat. Saldo dapat menjadi negatif karena server tidak bisa membandingkan angka terenkripsi.
+// @description
+// @description	Server dijalankan lokal: `go run ./cmd/server -addr localhost:8080`. Paket Go: [dokumentasi paket](go/index.html).
 // @host			localhost:8080
 // @BasePath		/
 func main() {
