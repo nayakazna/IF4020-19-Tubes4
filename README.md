@@ -18,6 +18,8 @@ GUI (browser) ──/api──▶ layanan lokal klien ──REST, ciphertext─�
 
 Dokumentasi API: <https://nayakazna.github.io/IF4020-19-Tubes4/>
 
+Video demo: <https://www.youtube.com/watch?v=i0CGK0UNkpw>
+
 Laporan lengkap: [`13523094_13523125_13523149_Tugas4_IF4020.pdf`](13523094_13523125_13523149_Tugas4_IF4020.pdf).
 
 ## Tech stack

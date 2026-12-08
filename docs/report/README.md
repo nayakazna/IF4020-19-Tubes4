@@ -14,11 +14,11 @@ Hasil akhir diganti nama menjadi `13523094_13523125_13523149_Tugas4_IF4020.pdf` 
 | Berkas | Isi |
 | --- | --- |
 | `preamble.tex` | Paket, gaya, makro notasi ($\oplus$, $\otimes$, `\pk`, `\sk`, `\rk`), data kelompok, tautan |
-| `sections/00-cover.tex` | Sampul dengan foto anggota |
+| `sections/00-cover.tex` | Sampul dengan foto kelompok |
 | `sections/01-pendahuluan.tex` sampai `06-kesimpulan.tex` | Bab sesuai sistematika spesifikasi 3.1 poin 4 |
 | `sections/07-lampiran.tex` | Pranala, perintah dan hasil uji lengkap, data mentah, pembagian tugas |
 | `references.bib` | Daftar pustaka (BibTeX, gaya `ieeetr`) |
-| `img/` | Gambar. Foto anggota: `foto-13523094.jpg`, `foto-13523125.jpg`, `foto-13523149.jpg` |
+| `img/` | Gambar. Foto kelompok untuk sampul: `IMG_20261119_211407.jpg` |
 | `data/` | CSV benchmark yang ingin dimasukkan ke lampiran |
 
 ## Penanda isian

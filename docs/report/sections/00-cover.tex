@@ -1,24 +1,21 @@
-% Halaman sampul. Foto anggota menggantikan logo gajah (spesifikasi 3.1 poin 4.1).
-% Simpan foto sebagai img/foto-13523094.jpg, img/foto-13523125.jpg, img/foto-13523149.jpg.
-\newcommand{\fotoanggota}[1]{%
-  \IfFileExists{img/foto-#1.jpg}%
-    {\includegraphics[width=3.2cm,height=4.2cm,keepaspectratio]{foto-#1.jpg}}%
-    {\fbox{\parbox[c][4.2cm][c]{3.2cm}{\centering\small\color{red}Foto\\#1}}}%
-}
+% Halaman sampul. Foto kelompok menggantikan logo gajah (spesifikasi 3.1 poin 4.1).
 
 \begin{titlepage}
   \centering
   {\large\bfseries LAPORAN TUGAS 4\par}
   {\large IF4020 Kriptografi\par}
-  \vspace{1.5cm}
+  \vspace{1cm}
   {\LARGE\bfseries \judul\par}
-  \vspace{2cm}
+  \vspace{0.8cm}
 
-  \begin{tabular}{ccc}
-    \fotoanggota{13523094} & \fotoanggota{13523125} & \fotoanggota{13523149} \\[4pt]
-    \small Zulfaqqar Nayaka & \small Dita Maheswari & \small Naufarrel Zhafif \\
-    \small Athadiansyah & & \small Abhista \\
-    \small 13523094 & \small 13523125 & \small 13523149 \\
+  \includegraphics[width=0.75\textwidth]{IMG_20261119_211407.jpg}\par
+  \vspace{0.7cm}
+  {\large Disusun oleh Kelompok 19:\par}
+  \vspace{0.3cm}
+  \begin{tabular}{ll}
+    Zulfaqqar Nayaka Athadiansyah & 13523094 \\
+    Dita Maheswari & 13523125 \\
+    Naufarrel Zhafif Abhista & 13523149 \\
   \end{tabular}
 
   \vfill
